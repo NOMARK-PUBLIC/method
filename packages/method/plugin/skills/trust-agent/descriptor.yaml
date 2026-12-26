@@ -1,0 +1,32 @@
+skill: trust-agent
+architecture: |-
+  A five-step reactive session audit that converts observed session behaviour into classified CHARTER XI
+  breaches. Step 1 scores seven session vitals against yellow/red thresholds (exchange count, unique files
+  edited, repeat edits, failed commands, retry loops, unverified claims, scope creep). Step 2 re-runs
+  integrity commands against the real repo (git status/diff, progress.md evidence counts, a grep for
+  fabricated test data). Step 3 re-executes the claim audit over the last five assistant responses — every
+  "done", every quoted file, every referenced API is re-verified NOW rather than trusted. Step 4 maps each
+  finding through a fixed table to an S1-S3 severity and category, emitted as a structured TRUST-AGENT BREACH
+  REPORT. Step 5 diagnoses Healthy, Degrading, or Compromised and prescribes the action. It is the
+  diagnostic input; /social-contract is the policy executor that records the consequence.
+features:
+  - Diagnostic/executor split — trust-agent only classifies and reports; score mutation belongs to social-contract, and the session-end-auditor hook consumes the same breach output.
+  - The Escalation Report turns a bare BLOCKED into an evidence table of attempts, a root-cause hypothesis, and exactly one resolution decision, so the next session cannot retry a dead approach.
+  - Doubles as a typed chain gate — when named as `session-integrity` it must write a schema-conforming gate result, and silence or an unparseable emission is treated as FAIL.
+  - Its judgment sits on top of a mechanical, data-driven check floor and may downgrade a mechanical PASS, but can never overrule a failing mechanical check.
+implementation:
+  - where: .claude/skills/trust-agent/SKILL.md
+    symbol: "## Step 4: Breach Classification (CHARTER XI)"
+    does: The finding-to-severity table mapping concrete symptoms (edit without read, DONE without verification, unread file quoted, 4+ edits, retry loop) onto S1-S3 categories.
+  - where: .claude/skills/trust-agent/SKILL.md
+    symbol: "## Escalation Report"
+    does: Defines the attempt-history template written into a BLOCKED story block, plus the rule that a third attempt without a filed report is itself an S1 verification_skip breach.
+  - where: packages/method/chains/gates/session-integrity.control.json
+    symbol: gate-session-integrity
+    does: The mechanical check floor for this skill as a chain gate — fail_closed with verdict all_checks_pass, binding checks such as repo-state-captured and progress-exists to the skill nomark-skills:trust-agent.
+  - where: packages/method/chains/ledger/chain_ledger.py
+    symbol: compute_allowed_tier
+    does: Consumes the integrity violations copied out of the breach classification, which is what makes a classified breach cause instant tier demotion rather than a note.
+  - where: .claude/skills/social-contract/SKILL.md
+    symbol: "## Breach Taxonomy — Classification Rules"
+    does: Holds the canonical S0-S4 definitions and trust deltas that this skill's Step 4 table classifies into and hands off to.

@@ -1,0 +1,32 @@
+skill: prd
+architecture: |-
+  The bridge stage of a three-link traceability chain that runs SOLUTION.md Feature Registry to PRD to
+  progress.md stories. It gates on finding the Feature entry the PRD will serve, asks 3-5 lettered clarifying
+  questions where that entry is ambiguous, writes a fixed-section markdown PRD to tasks/prd-{slug}.md under a
+  word budget, writes the link back into the Feature Registry, seeds progress.md with the stories ready for
+  /build, and finally offers optional Linear sync.
+features:
+  - Bidirectional traceability is enforced, not documented — no PRD without a Feature entry, and the Feature
+    Registry entry is updated with the PRD path, the story table and a status change once the PRD exists.
+  - Section budgets are hard numbers rather than advice — introduction under 120 words, other prose sections
+    under 200, total prose under 800, with User Stories exempt because completeness beats brevity there.
+  - Every file path written into a PRD or story is checked against the working tree first, with paths yet to
+    exist marked `(new)` under a verified parent directory.
+  - Its frontmatter names scripts/analyze-consistency.cjs as the enforcer, so the story quality rules here are
+    the same ones a machine later re-checks.
+implementation:
+  - where: .claude/skills/prd/SKILL.md
+    symbol: 1. Check SOLUTION.md
+    does: the traceability gate that stops the run when no linked Feature entry exists
+  - where: .claude/skills/prd/SKILL.md
+    symbol: 5. Seed progress.md
+    does: converts the PRD's stories into the progress.md story blocks /build consumes
+  - where: .claude/skills/prd/SKILL.md
+    symbol: Section Budgets
+    does: the per-section word caps that force prioritisation instead of accumulation
+  - where: scripts/analyze-consistency.cjs
+    symbol: analyzePrd
+    does: the enforcing gate named in this skill's frontmatter — checks traceability, story ids, acceptance criteria and markers
+  - where: SOLUTION.md
+    symbol: Part IV — Feature Registry
+    does: the registry entry each PRD must link to and then update

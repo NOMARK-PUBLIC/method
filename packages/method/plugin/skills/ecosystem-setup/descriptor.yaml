@@ -1,0 +1,36 @@
+skill: ecosystem-setup
+architecture: |-
+  The tool registry lists nine integrations. The status mode reports available tools and existing
+  project registrations. With no argument, the skill also offers interactive setup. Setup installs
+  the selected CLI tools and registers missing MCP servers in the project root's .mcp.json through
+  the Claude CLI. The two plugin integrations and the GitHub Action have manual instructions.
+features:
+  - The two core CLI tools and the two core MCP servers have separate installation prerequisites.
+  - Project MCP setup preserves existing registrations and reports a live connection only after
+    the operator verifies that server in Claude Code.
+  - The status checks inspect existing executables, project configuration and the plugin inventory.
+implementation:
+  - where: .claude/skills/ecosystem-setup/SKILL.md
+    symbol: "## Tool Registry"
+    does: >-
+      The nine-row table of tool, check command, install method and type that every mode of this
+      command iterates over.
+  - where: .claude/skills/ecosystem-setup/SKILL.md
+    symbol: "## Setup Procedures"
+    does: >-
+      The per-tool procedures distinguish CLI installation, project MCP registration and manual setup.
+  - where: ECOSYSTEM.md
+    symbol: "## Recommended Stack"
+    does: >-
+      The upstream table this registry is derived from — need, tool, rationale and install command
+      for each ecosystem component.
+  - where: .claude/skills/ecosystem-setup/SKILL.md
+    symbol: "### Project MCP configuration"
+    does: >-
+      Identifies the project MCP file, preserves existing server entries and distinguishes
+      configuration readback from a live connection.
+  - where: .claude/skills/ecosystem-setup/SKILL.md
+    symbol: "## Notes"
+    does: >-
+      States the core/optional split, that claude-code-action cannot be installed locally, that Trail
+      of Bits is reference-only, and that installs must be verified rather than claimed.

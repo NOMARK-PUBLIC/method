@@ -1,0 +1,45 @@
+skill: discover
+architecture: |-
+  A thin owner-invoked entry point that fronts a much heavier engine. It reads the product vision
+  and "Who It Serves" out of SOLUTION.md, hands the research frame to the empathy-researcher agent
+  at Opus tier, and that agent runs the twelve-step DISCOVER pipeline — evidence harvest from real
+  web sources, a 6-9 persona panel with a mandatory Hostile Critic, a Silence Audit, evidence-bounded
+  synthetic interviews, insight extraction in "[Who] needs [what] because [why]" form, and HMW
+  generation. Everything lands under .nomark/research/ as files, and the skill ends by proposing —
+  never applying — edits to SOLUTION.md Part I and Part I.5 for owner approval. Flags select scope
+  (an Epic), depth (--quick degrades to /empathy), consumer type (--agents adds AI-agent personas)
+  and staleness (--refresh past 90 days).
+features:
+  - It is a router, not the research — the twelve numbered steps delegate to empathy-researcher,
+    empathy-engine, silence-audit, hostile-critic and hmw-generator rather than reimplementing them.
+  - A hard confidence ceiling travels with the output — synthetic-only evidence can never exceed MED,
+    and every artifact carries the "preparation for research, not research itself" header.
+  - It defines its own negative space — bug fixes, tech debt and incremental work inside validated
+    Epics are explicitly out of scope, with /empathy named as the cheap substitute.
+  - Nothing is written into SOLUTION.md autonomously; step 11 proposes and step 12 waits for the owner.
+implementation:
+  - where: .claude/skills/discover/SKILL.md
+    symbol: "## What It Does"
+    does: >-
+      The twelve-step pipeline in order, from reading SOLUTION.md through persona panel, Silence
+      Audit, synthetic interviews, insight and HMW generation, to the owner-approval gate.
+  - where: .claude/agents/empathy-researcher.md
+    symbol: "### Full DISCOVER (`/discover`)"
+    does: >-
+      The Opus-tier agent workflow this command actually dispatches to — the place the evidence
+      harvesting and interviewing is specified for the executing agent.
+  - where: .claude/skills/empathy-engine/SKILL.md
+    symbol: "## The Protocol"
+    does: >-
+      The eight-step engine that supplies the mechanism behind steps 3-11 here, including the panel
+      composition table and the interview rules.
+  - where: .claude/skills/discover/SKILL.md
+    symbol: "## Confidence Rules"
+    does: >-
+      Binds each evidence class to a ceiling — synthetic-only caps at MED, real-world corroboration
+      or documented operator experience unlocks HIGH, no evidence is marked HYPOTHESIS.
+  - where: .claude/skills/empathy/SKILL.md
+    symbol: "# /empathy"
+    does: >-
+      The five-minute, no-web-search check that `/discover --quick` resolves to, and the fallback
+      recommended when full discovery is not warranted.

@@ -1,0 +1,30 @@
+skill: build-all
+architecture: |-
+  A sequential driver that wraps /build in a loop over every TODO story in progress.md. It loads context once
+  (lessons first, then progress.md), counts total/done/remaining and announces the starting position, then
+  repeats a four-part cycle per story — pick the highest-priority TODO, implement via /build, verify with the
+  five-layer /verify using commands read from CLAUDE.md, and on pass commit, mark DONE with evidence and
+  report the running count before continuing. The loop is fail-stop rather than fail-through: a verification
+  failure, an escalation boundary or a third attempt on one story halts it. When every story passes it runs a
+  cross-cutting /simplify over all changed files, a full-changeset /verify, then /commit and /pr.
+features:
+  - "Fail-stop, never fail-through — a failed verification outputs BLOCKED and stops the loop rather than marking DONE and moving on, so a broken story cannot be buried by later successes."
+  - "Concurrency of exactly one — stories run sequentially with full verification between each, which is what keeps a failure attributable to the story that caused it."
+  - "A distinct final-completion phase that only exists at this level — cross-story /simplify and a whole-changeset /verify catch the duplication and drift that per-story verification cannot see."
+  - "Four explicit stop conditions (all DONE, verification fails, escalation boundary hit, three attempts on one story), with re-plan rather than grinding as the prescribed response to being stuck."
+implementation:
+  - where: packages/method/nomark_v2/code/claude-harness/skills/build-all/SKILL.md
+    symbol: "### 2. Loop Until Complete"
+    does: The per-story cycle 2a-2f — pick, implement, verify, commit-and-report, or BLOCKED-and-stop, or return to /plan.
+  - where: packages/method/nomark_v2/code/claude-harness/skills/build-all/SKILL.md
+    symbol: "### 3. Final Completion"
+    does: The cross-story simplify, full-changeset verify, then commit and PR that only run once every story passes.
+  - where: packages/method/nomark_v2/code/claude-harness/skills/build-all/SKILL.md
+    symbol: "## Stop Conditions"
+    does: The four-row table mapping each halt condition to its action.
+  - where: packages/method/nomark_v2/code/claude-harness/skills/build/SKILL.md
+    symbol: "## Process"
+    does: The single-story procedure each iteration of the loop delegates to.
+  - where: CLAUDE.md
+    symbol: "## Verification Protocol"
+    does: Supplies the per-story and final verification discipline, including that pasted output is evidence and "should work" is not.

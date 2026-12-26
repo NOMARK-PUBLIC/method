@@ -1,0 +1,34 @@
+skill: portfolio
+architecture: |-
+  A funding-altitude state machine driven by a CLI, not a framework. Commitments move one state at a time
+  through proposed, framed, evidenced, authorised, executing and adjudicated, and each transition is refused
+  by a mechanical gate — a falsifiable claim carrying a number, then the strict claim plus a delay-cost rank
+  and a named envelope, then rank order plus budget headroom plus reserve reachability, and finally a recorded
+  sustain/redirect/halt verdict. Concurrency limits are enforced on the destination state, and every
+  commitment carries a weakest-child roll-up over the KITT runs recorded against it.
+features:
+  - The claim gate refuses an expected_outcome without a number, on the reasoning that a claim that cannot
+    fail is a wish with a budget rather than a commitment.
+  - Reserve floors are checked for reachability after the start rather than as a running mix, which is what
+    stops the naive formulation from deadlocking an empty envelope where whichever bucket goes first starves
+    the rest.
+  - Unknown is never rendered as zero — an unranked commitment is reported unranked, an undefined envelope
+    exits 1 as UNKNOWN funding, and rollup_confidence stays null unless the adjudication states one.
+  - The reserve override is scoped to the reserve only, never a gate, requires an owner reason, and is
+    surfaced on the board — the skill names an agent using it as an anti-pattern.
+implementation:
+  - where: scripts/portfolio-flow.cjs
+    symbol: transitionErrors
+    does: the per-transition gate that refuses an advance and names the state, limit or missing field that blocked it
+  - where: scripts/portfolio-flow.cjs
+    symbol: claimErrors
+    does: validates the NDO claim contract, in loose form for evidenced and strict form for authorised
+  - where: scripts/portfolio-flow.cjs
+    symbol: reserveCheck
+    does: the reachability test over envelope headroom that refuses a start which would strand a reserve floor
+  - where: scripts/portfolio-flow.cjs
+    symbol: rankQueue
+    does: orders authorised commitments by the bounded delay-cost score and keeps unranked ones out of the order
+  - where: .nomark/lifecycles/manifests/portfolio.yaml
+    symbol: stages
+    does: declares the six lifecycle states with their concurrency limits, gates, and the handoff into kitt.brainstorm

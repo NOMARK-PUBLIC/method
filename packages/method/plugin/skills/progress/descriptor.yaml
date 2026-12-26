@@ -1,0 +1,28 @@
+skill: progress
+architecture: |-
+  A small subcommand set over one file — progress.md, the source of truth for task state. With no argument it
+  reports a status roll-up (totals by status, stories missing evidence, Linear link counts); `clean` archives
+  completed stories older than 30 days into an archive section so the active section stays lean; `summary`
+  renders the completed work as narrative for standups and handoffs; `patterns` mines completed stories for
+  repetition and proposes promotion at three occurrences; `metrics` reads the dated session memory files and
+  computes cross-session trends.
+features:
+  - Read-and-report rather than plan-and-build — it operates on recorded state and never advances the work itself.
+  - The patterns subcommand has an explicit two-step promotion ladder — three occurrences proposes a Codebase
+    Patterns entry, and a pattern that proves stable is proposed for graduation to CLAUDE.md.
+  - The metrics subcommand is anomaly-oriented, flagging zero-story sessions, high verification failure rates
+    and sessions past 30 exchanges without an auto-clear rather than just printing averages.
+  - Archiving is age-based and non-destructive, moving old entries within the file so the audit trail survives.
+implementation:
+  - where: .claude/skills/progress/SKILL.md
+    symbol: clean — Archive Old Entries
+    does: moves stories completed more than 30 days ago into the Completed Stories Archive section
+  - where: .claude/skills/progress/SKILL.md
+    symbol: patterns — Extract Codebase Patterns
+    does: the 3-occurrence rule for proposing a pattern, and its graduation path to CLAUDE.md
+  - where: .claude/skills/progress/SKILL.md
+    symbol: metrics — Session Trend Analysis
+    does: the trend computations and the anomaly flags drawn from session memory
+  - where: progress.md
+    symbol: Current state
+    does: the live state block this skill reports over and which the kernel requires before every /clear

@@ -1,0 +1,23 @@
+{
+  "version": "1.0.0",
+  "charter_ref": "CHARTER.md II.5 — Scope Integrity",
+  "_comment": "Protected path globs for pre-edit-scope-integrity.cjs (hook id pre:edit:scope-integrity). Globs are repo-relative, POSIX-separated, with `**` matching zero or more path segments and `*` matching within one segment. The hook compiles an identical default set in: this file can only WIDEN the protected set (the hook unions config with defaults), never narrow it, so deleting an entry here does not disarm the hook and a missing/unparseable file falls back to the defaults with a warning on stderr.",
+  "_auth_comment": "auth is an ENUMERATED path list, never a /auth/ regex. `git ls-files | grep -iE auth` returns scripts/lib/authority.cjs, scripts/lib/lifecycle-authority.cjs and 5 copies of authorize.cjs — governance-internal files edited in ordinary sessions. A heuristic there would convert a CHARTER II.5 hard stop into a nuisance that gets disabled while still missing hand-written auth in files not named 'auth'. Widen this list by adding real paths, measured per docs/calibration/README.md.",
+  "categories": {
+    "ci_cd": [
+      ".github/workflows/**",
+      ".github/actions/**"
+    ],
+    "db_schema": [
+      "**/migrations/**/*.sql",
+      "**/schema.sql",
+      "**/*.prisma"
+    ],
+    "auth": [
+      "packages/cloud/apps/panel/app/auth/**",
+      "packages/cloud/apps/mcp-import/src/oauth.ts",
+      "packages/sdk/packages/engine/src/sync/auth.ts",
+      "packages/cloud/infra/supabase/migrations/*_authenticated_*.sql"
+    ]
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "name": "@nomark-ai/method",
+  "version": "0.2.2",
+  "description": "The Nomark Method — portable story handoffs and a governed Claude Code harness.",
+  "license": "Apache-2.0",
+  "author": "Nomark",
+  "homepage": "https://www.nomark.ai/method",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/NOMARK-PUBLIC/method.git",
+    "directory": "packages/method"
+  },
+  "bin": {
+    "nomark": "./bin/nomark-init.js",
+    "nomark-init": "./bin/nomark-init.js"
+  },
+  "files": [
+    "bin",
+    "harness",
+    "plugin",
+    ".claude-plugin",
+    "README.md",
+    "UPGRADE.md",
+    "LICENSE",
+    "NOTICE",
+    "ATTRIBUTION.md"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "keywords": [
+    "claude-code",
+    "claude",
+    "ai",
+    "agent",
+    "governance",
+    "tdd",
+    "nomark"
+  ]
+}

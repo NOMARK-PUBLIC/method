@@ -1,0 +1,33 @@
+skill: setup-pre-commit
+architecture: |-
+  An eight-step installer for a commit-boundary quality gate — Husky plus lint-staged plus Prettier, with
+  typecheck and test wired into the hook. It begins by detecting the package manager from whichever lockfile is
+  present and adapts every subsequent command to it, installs the three devDependencies, runs `husky init`,
+  then writes `.husky/pre-commit`, `.lintstagedrc`, and a `.prettierrc` only when no Prettier config already
+  exists. It closes with a five-item verification checklist run fresh, and a commit deliberately made without
+  `--no-verify` so the new gate smoke-tests itself.
+features:
+  - It is positioned as a second layer, not a replacement — NOMARK's PostToolUse format and typecheck hooks
+    protect the working tree during a session; this makes the same floor durable at the commit boundary and
+    applies it to human commits too.
+  - It refuses to invent scripts — if package.json has no typecheck or test script, those lines are omitted and
+    the owner is told which and why, rather than a hook being written that will fail.
+  - Existing configuration wins — a Prettier config already in the repo is never overwritten.
+  - The final commit is human-authored with no AI-attribution trailer, and runs through the new hook rather than
+    bypassing it.
+implementation:
+  - where: .claude/skills/setup-pre-commit/SKILL.md
+    symbol: "## Where this sits in NOMARK"
+    does: places this commit-time gate relative to the in-session PostToolUse format and typecheck hooks
+  - where: .claude/skills/setup-pre-commit/SKILL.md
+    symbol: "### 4. Create `.husky/pre-commit`"
+    does: writes the three-line hook and carries the rule against inventing missing typecheck or test scripts
+  - where: .claude/skills/setup-pre-commit/SKILL.md
+    symbol: "### 7. Verify"
+    does: the five-item checklist run fresh with full output read, per the NOMARK Verification Protocol
+  - where: .claude/hooks/post-edit-format.cjs
+    symbol: detectFormatter
+    does: the in-session formatting layer this skill complements — resolves Biome or Prettier per directory
+  - where: .claude/hooks/post-edit-typecheck.cjs
+    symbol: findUp
+    does: the in-session typecheck layer — locates the nearest tsconfig.json before running tsc --noEmit

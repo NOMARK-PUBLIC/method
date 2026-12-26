@@ -1,0 +1,39 @@
+skill: thematic-synthesis
+architecture: |-
+  A five-phase reflexive thematic-analysis pipeline over qualitative data, each phase a separate
+  instruction file with its own quality gate, each reading only the previous phase's summary:
+  familiarization memos, iterative codebook coding, codes clustered into themes with frequency and
+  co-occurrence matrices, synthesis into findings/personas/opportunities, then the report. A config file
+  written before phase one fixes provenance, coding depth, coding approach, persona type and
+  prioritization framework, and every later phase reads it. Execution scales by N — single-pass in-context
+  for small datasets, fanned out to per-batch agents for large ones.
+features:
+  - >-
+    A provenance ceiling is the load-bearing integrity rule — synthetic interviews cap every finding,
+    theme, persona and insight at MED no matter how many of them agree, because grounded in the dataset
+    and true in the world are different axes.
+  - >-
+    The prioritization framework is chosen from the research goal rather than defaulted — usability work
+    gets criticality, market work opportunity scoring, MVP scoping impact/effort, and so on.
+  - >-
+    Fan-out topology differs by phase for a reason — phase 1 batches run in parallel, phase 2 batches run
+    sequentially so each inherits the prior agent's codebook, phases 3 to 5 are single agents.
+  - >-
+    It does not stop at the report; findings are promoted to numbered insights that extend the
+    person-to-story traceability chain, with SOLUTION.md updates proposed for owner approval.
+implementation:
+  - where: .claude/skills/thematic-synthesis/SKILL.md
+    symbol: Integrity — the provenance ceiling (CHARTER Article II)
+    does: defines real, synthetic and mixed provenance and the confidence ceiling each imposes
+  - where: .claude/skills/thematic-synthesis/SKILL.md
+    symbol: Running it — scale to N
+    does: the small-N single-pass rule versus the large-N fan-out, with per-agent allocation scoring
+  - where: .claude/skills/thematic-synthesis/phases/phase2-coding.md
+    symbol: Understanding the Codebook Structure
+    does: the category and tag record format the sequential coding batches append to
+  - where: .claude/skills/thematic-synthesis/phases/phase3-themes.md
+    symbol: "Task 1: Build the Frequency Matrix (`frequency-matrix.md`)"
+    does: turns coded excerpts into a per-code frequency matrix, the input to co-occurrence and theme building
+  - where: .claude/skills/thematic-synthesis/phases/phase5-report.md
+    symbol: "Guiding Philosophy: Pearls, Not Oysters"
+    does: sets the reporting stance that governs what reaches the final report

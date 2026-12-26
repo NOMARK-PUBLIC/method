@@ -1,0 +1,44 @@
+skill: eval
+architecture: |-
+  A two-file-per-suite verification framework — a human-authored markdown definition and an
+  append-only JSONL run log — driven by five subcommands. Definitions split checks into two classes
+  with different bars: capability checks (CAP-xxx, does it work) require pass@3 above 90%, regression
+  checks (REG-xxx, did anything break) require pass^3 at 100%. Each check is a runnable command plus
+  an expected output, so a run is mechanical — execute, compare, record PASS/FAIL, append one JSON
+  object per run, render a table. Report replays the log to compute pass@1, pass@3, pass^3 and a
+  five-run trend; ship applies the two thresholds plus a minimum of three recorded runs to emit
+  SHIP, NEEDS WORK or BLOCKED; clean prunes each log to its last ten runs.
+features:
+  - The pass metric is chosen to match what is being asserted — pass@3 tolerates flake for capability,
+    pass^3 demands three consecutive clean runs for regression, so a flaky regression cannot ship.
+  - Insufficient evidence is its own verdict — fewer than three recorded runs returns BLOCKED rather
+    than a verdict computed from thin data.
+  - Definitions are markdown and version-controlled while logs are append-only JSONL, so the intent
+    is reviewable in diffs and the history cannot be quietly rewritten.
+  - Evals are never auto-created and ship decisions are explicitly advisory — the human makes the
+    final call.
+implementation:
+  - where: .claude/skills/eval/SKILL.md
+    symbol: "## Data Architecture"
+    does: >-
+      Fixes the on-disk shape — `tasks/evals/{name}.md` for the definition and
+      `tasks/evals/{name}.log.jsonl` for run history.
+  - where: .claude/skills/eval/SKILL.md
+    symbol: "### run {name} — Execute All Checks"
+    does: >-
+      Executes every CAP and REG check, compares against expected output, appends one run record with
+      a per-check verdict map and a totals summary, and renders the result table.
+  - where: .claude/skills/eval/SKILL.md
+    symbol: "### report {name} — Historical Analysis"
+    does: >-
+      Replays the JSONL log to compute pass@1, pass@3, pass^3 and the last-five-run trend.
+  - where: .claude/skills/eval/SKILL.md
+    symbol: "### ship {name} — Ship Decision"
+    does: >-
+      Applies the thresholds to the report — SHIP, NEEDS WORK, or BLOCKED when fewer than three runs
+      exist — and states the reasoning.
+  - where: .claude/skills/eval/SKILL.md
+    symbol: "## Rules"
+    does: >-
+      The invariants — logs are append-only, every check needs a runnable command and expected
+      output, evals are only created via define with user input, ship is advisory.

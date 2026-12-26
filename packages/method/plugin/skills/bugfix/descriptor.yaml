@@ -1,0 +1,31 @@
+skill: bugfix
+architecture: |-
+  A thin four-phase discipline wrapper that refuses to let a fix precede a root cause. It activates the
+  systematic-debugging skill and then compresses it into Investigate (read the full error, reproduce, check
+  recent changes, trace data flow, isolate the layer), Analyze (find a working example, diff working against
+  broken, map dependencies), Hypothesize (one specific hypothesis, ONE minimal change, verify) and Implement
+  (failing test first, a single fix at the root cause, full suite after). Its force is in the negative rules —
+  no skipping investigation, no simultaneous changes, no try/catch standing in for a cause — and in the
+  three-strike rule from CHARTER II.4 that converts a third failed attempt into a written BLOCKED and an
+  escalation rather than another attempt.
+features:
+  - "Root cause is a precondition, not an outcome — Phase 1 cannot be skipped, and adding a try/catch instead of fixing the cause is named as a prohibited move."
+  - "One variable at a time — a single minimal change per hypothesis, so the verification result is attributable."
+  - "Loop-bounded by CHARTER II.4 — three failed fix attempts is a hard stop that writes BLOCKED to progress.md and escalates rather than continuing to grind."
+  - "Test-first even for bugs — a failing test that reproduces the defect must exist before the fix, and the full suite runs after it."
+implementation:
+  - where: packages/method/nomark_v2/code/claude-harness/skills/bugfix/SKILL.md
+    symbol: "## Process"
+    does: The compressed four phases — Investigate, Analyze, Hypothesize, Implement — that the skill runs in order.
+  - where: packages/method/nomark_v2/code/claude-harness/skills/bugfix/SKILL.md
+    symbol: "## Three-Strike Rule (CHARTER II.4)"
+    does: Converts a third failed attempt into a written BLOCKED and an escalation instead of a fourth attempt.
+  - where: packages/method/nomark_v2/code/claude-harness/skills/bugfix/SKILL.md
+    symbol: "## Rules"
+    does: The five negative constraints — never skip investigation, never change multiple things, never mask with try/catch, always a failing test first, always the full suite after.
+  - where: packages/method/nomark_v2/code/claude-harness/skills/systematic-debugging/SKILL.md
+    symbol: "## Phase 2 — Reproduce + minimise"
+    does: The underlying skill bugfix activates, whose fuller six-phase loop supplies the reproduction and minimisation depth behind bugfix's Phase 1.
+  - where: packages/method/nomark_v2/code/claude-harness/skills/systematic-debugging/SKILL.md
+    symbol: "## Three-Strike Rule (CHARTER II.4)"
+    does: The same escalation bound stated in the parent skill, so the stop condition is identical whichever entry point is used.

@@ -1,0 +1,31 @@
+skill: verify
+architecture: |-
+  A user-invoked runner for a fixed five-layer verification stack — static analysis, automated tests,
+  security scan, browser/manual confirmation, and a simplification review — where the concrete commands are
+  always read out of CLAUDE.md rather than hardcoded, so the skill stays portable across projects. Each layer
+  is run fresh, its full output shown, and its exit codes and warnings checked before it may be called
+  passing. The run terminates in two artifacts, not a verdict in chat: a dated evidence file written to
+  .nomark/evidence/{story-id}.md carrying raw per-layer output for the IN PROGRESS story from progress.md,
+  and, only on PASS and only when the story records a linear_id, a Linear issue update appending the
+  verification summary and transitioning the issue to In Review.
+features:
+  - Commands are looked up in CLAUDE.md at run time — the layer table names what to check, never how, so hardcoding a project command is a defect.
+  - Evidence files are raw output and append-only per story; a re-verification adds a new dated section rather than overwriting, which is what makes the trail auditable.
+  - Asymmetric external push — a PASS updates Linear and moves the issue to In Review, a FAIL still writes the evidence file but never touches Linear status.
+  - Layer 4 is explicitly allowed to be a human handoff (flag for a browser check) and Layer 5 is a complexity removal pass, so the stack ends in judgment rather than a green tick.
+implementation:
+  - where: .claude/skills/verify/SKILL.md
+    symbol: "## Layers"
+    does: The five-layer table naming each layer and where its command comes from, including /scan for the security layer and /simplify for the simplification layer.
+  - where: .claude/skills/verify/SKILL.md
+    symbol: "## Evidence Capture"
+    does: Identifies the IN PROGRESS story from progress.md, specifies the .nomark/evidence/{story-id}.md template, and gates the Linear save_issue push on a PASS result.
+  - where: .claude/skills/verify/SKILL.md
+    symbol: "## Rules"
+    does: Fixes the append-only, raw-output, PASS-only-push invariants that keep evidence auditable rather than summarised.
+  - where: .claude/skills/verify/SKILL.md
+    symbol: "## The Iron Law"
+    does: The four-check precondition — run fresh, read the full output, check exit codes and warnings, confirm the output actually supports the claim — applied before any layer is called passing.
+  - where: CLAUDE.md
+    symbol: "## Verification Protocol"
+    does: The kernel-level seven-step protocol this skill operationalises, and the source of the project-specific commands the layer table defers to.

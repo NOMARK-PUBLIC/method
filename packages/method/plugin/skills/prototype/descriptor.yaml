@@ -1,0 +1,32 @@
+skill: prototype
+architecture: |-
+  A router with two disposable build shapes behind it. The entry file classifies the question being asked and
+  sends the run down one of two branches — LOGIC.md builds a tiny interactive terminal app around a state
+  model extracted into a portable module, UI.md generates several radically different variants on one route
+  switched by a URL search param and a floating bottom bar. Six shared rules govern both, and the closing step
+  is not the code but the captured answer, after which the prototype is deleted or absorbed.
+features:
+  - The branch choice is treated as the expensive decision — getting it wrong wastes the whole prototype — with
+    a stated fallback heuristic and an assumption note when the owner is unreachable.
+  - The durable artifact is the answer, not the code, and the skill names four concrete capture destinations —
+    an instinct, a progress.md note, an ADR, or a commit or NOTES.md beside the prototype.
+  - Deliberate anti-quality rules apply — no tests, no abstractions, no persistence, error handling only where
+    it keeps the thing runnable, one command to start it.
+  - A surviving unmarked prototype is classified as a CHARTER Article II breach, so completion requires the
+    answer captured and the code deleted or folded in.
+implementation:
+  - where: .claude/skills/prototype/SKILL.md
+    symbol: Pick a branch
+    does: maps the question being asked to LOGIC.md or UI.md and gives the tie-break rule
+  - where: .claude/skills/prototype/SKILL.md
+    symbol: Rules that apply to both
+    does: the six shared constraints from throwaway-and-marked through to delete-or-absorb
+  - where: .claude/skills/prototype/LOGIC.md
+    symbol: 3. Isolate the logic in a portable module
+    does: separates the state model from the throwaway harness so the validated logic can survive the prototype
+  - where: .claude/skills/prototype/UI.md
+    symbol: Two sub-shapes — strongly prefer sub-shape A
+    does: prefers varying an existing page over inventing a new route, with the new page as last resort
+  - where: .claude/skills/prototype/UI.md
+    symbol: 4. Build the floating switcher
+    does: the variant switcher that makes the alternatives comparable from a single URL

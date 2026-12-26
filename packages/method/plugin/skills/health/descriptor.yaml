@@ -1,0 +1,39 @@
+skill: health
+architecture: |-
+  A read-only reporting surface over instinct telemetry. It reads the instinct-health metrics table and
+  session-observations from `.nomark/sessions/projection.md`, where the observe hooks write them, and the
+  compact instinct-index from progress.md, then
+  renders either a fleet dashboard or a single-instinct detail view. Each row is classified by a five-way flag
+  rule (OK, LOW-OUTCOME, LOW-APPLY, NEW, STAR) computed from outcome rate crossed with applied rate, and each
+  flag maps to a named follow-up command. It computes nothing new and mutates nothing.
+features:
+  - >-
+    Outcome rate is the primary metric and injection/applied/fallback are explicitly demoted to supporting
+    evidence, enforcing handoff-first optimisation — a high applied rate with a low outcome rate is read as the
+    instinct causing harm, not as success.
+  - >-
+    Refuses to guess. With no health data it prints a specific instruction to run /observe rather than
+    rendering an empty or invented dashboard, and missing data reads as insufficient data.
+  - >-
+    Diagnostic only — it recommends /fix, /prune, /derive or /evolve but never executes them; the operator
+    decides through /improve.
+  - >-
+    Distinguishes dormant from dead, so a LOW-APPLY instinct is a candidate for review rather than automatic
+    removal.
+implementation:
+  - where: .claude/skills/health/SKILL.md
+    symbol: "## Process"
+    does: reads the two projection sections and the progress.md index, and renders the performance-summary dashboard table
+  - where: .claude/skills/health/SKILL.md
+    symbol: "## Detailed View (`/health {id}`)"
+    does: the single-instinct view pulling the instinct file plus its observations and last-ten-session outcomes
+  - where: .claude/skills/health/SKILL.md
+    symbol: "## Rules"
+    does: bans fabricated metrics and bars recommendations driven by component metrics alone
+  - where: .claude/hooks/observe-session-end.cjs
+    symbol: "## instinct-health"
+    does: writes the component-metrics table, in `.nomark/sessions/projection.md`, that this skill reads as its primary input
+  - where: .claude/hooks/observe-session-end.cjs
+    symbol: observationsDir
+    does: >-
+      creates and appends to `observationsDir`, the per-session observation archive the detailed view correlates outcomes from

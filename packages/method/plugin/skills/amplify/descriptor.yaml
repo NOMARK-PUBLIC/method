@@ -1,0 +1,34 @@
+skill: amplify
+architecture: |-
+  A five-step prompt rewriter that makes the Meaning Extraction Engine's silent Tier-2 inference visible and
+  correctable. Parse extracts verb/subject/qualifiers from the input prompt; Gather pulls four declared
+  context sources (MEE ledger, progress.md + SOLUTION.md work state, memory + lessons, resources graph);
+  Resolve applies the standard MEE resolution order and the weighted preference scorer, multiplying each
+  candidate's weight by its decay; Compose emits exactly three labelled blocks where every injected line
+  carries a provenance tag and effective weight; Ask raises at most three questions, only for critical_ask
+  fields no source could fill. The owner's verdict — approve, strike individual lines, or reject — is written
+  back as a validated MEE event, so the actuator's output becomes the next run's sensor.
+features:
+  - "Per-line provenance and strikeability — each injected assumption is tagged [source:key · strength] and can be rejected individually, making a strike a scoped correction signal rather than a whole-response rejection."
+  - "Closed feedback loop — struck lines write assumptions[] with correct:false plus a negative preference_updates[] delta, and three strikes on the same preference in one context auto-create a scoped override through existing aggregate machinery."
+  - "Hard CHARTER Article II rule that the rewrite is always shown before it executes; --dry is preview-only by contract even if the owner approves the wording."
+  - "Degrades rather than fails on a cold ledger — with no priors it becomes a structured context injector fed by work state, memory and the resources graph, and simply auto-suggests less often."
+implementation:
+  - where: packages/method/nomark_v2/code/claude-harness/skills/amplify/SKILL.md
+    symbol: "## Pipeline (five steps)"
+    does: Defines Parse / Gather / Resolve / Compose / Ask and names the scorer weights and the resolution order applied at step 3.
+  - where: packages/method/nomark_v2/code/claude-harness/skills/amplify/SKILL.md
+    symbol: "## Output — three blocks"
+    does: Fixes the Rewritten prompt / Added context / Suggested direction format and the tag grammar every injected line must carry.
+  - where: scripts/mee-event.cjs
+    symbol: cmdResolve
+    does: Reference implementation of the resolution step the skill invokes as `mee-event.cjs resolve <dim>`, applying the specificity 0.30 / evidence 0.25 / recency 0.20 weighting.
+  - where: scripts/mee-event.cjs
+    symbol: effectiveWeight
+    does: Computes the w_eff figure amplify prints beside each preference-sourced line.
+  - where: scripts/mee-event.cjs
+    symbol: cmdWrite
+    does: The fire-and-forget event writer used for outcome write-back; a failure here logs a warning and never blocks the owner's task.
+  - where: packages/method/nomark_v2/code/claude-harness/skills/amplify/SKILL.md
+    symbol: "## Boundary with prompt-engineer"
+    does: Draws the assistant/gate split — amplify can never block, /refine can, with a single delegation point at handoff H1.

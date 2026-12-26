@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nomark.dev/schemas/lifecycle-manifest",
+  "title": "NOMARK Lifecycle Manifest",
+  "description": "Defines a governed lifecycle with stages, entry/exit criteria, trust gates, artifacts, and skill bindings",
+  "type": "object",
+  "required": ["name", "version", "stages"],
+  "properties": {
+    "name": {
+      "type": "string",
+      "description": "Unique lifecycle identifier"
+    },
+    "version": {
+      "type": "string",
+      "description": "Manifest version (semver)"
+    },
+    "description": {
+      "type": "string",
+      "description": "Human-readable lifecycle description"
+    },
+    "stages": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/stage"
+      }
+    }
+  },
+  "additionalProperties": true,
+  "$defs": {
+    "criterion": {
+      "type": "string",
+      "maxLength": 4096,
+      "pattern": "^(?:optional:(?:artifact:[A-Za-z0-9._/-]+|trust ?>= ?[0-9]+(?:\\.[0-9]+)?)|(?:artifact:[A-Za-z0-9._/-]+|check:[a-z0-9][a-z0-9-]*|precondition:[a-z0-9][a-z0-9-]*|trust ?>= ?[0-9]+(?:\\.[0-9]+)?)(?: OR (?:artifact:[A-Za-z0-9._/-]+|check:[a-z0-9][a-z0-9-]*|precondition:[a-z0-9][a-z0-9-]*|trust ?>= ?[0-9]+(?:\\.[0-9]+)?))*)$",
+      "description": "A criterion in the grammar scripts/lifecycle-engine.cjs can evaluate: artifact:<name>, check:<id>, precondition:<id>, trust >= <n>, joined by ' OR ', or a single atom prefixed 'optional:'. 'optional:' may not wrap check:/precondition: - an optional executable gate is not a gate (anti-weakening, docs/reference/fail-closed-evaluation.md item 6). maxLength mirrors the engine's MAX_CRITERION_BYTES so an oversized criterion is refused at validation as well as at evaluation."
+    },
+    "stage": {
+      "type": "object",
+      "required": ["id", "entry_criteria", "exit_criteria"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique stage identifier within this lifecycle"
+        },
+        "entry_criteria": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/criterion" },
+          "description": "Conditions that must be true before entering this stage"
+        },
+        "exit_criteria": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/criterion" },
+          "description": "Conditions that must be true before completing this stage"
+        },
+        "trust_gate": {
+          "type": "number",
+          "minimum": 0.0,
+          "maximum": 2.0,
+          "description": "Minimum trust score required to enter this stage automatically"
+        },
+        "artifacts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/artifact"
+          },
+          "description": "Declared outputs produced by this stage"
+        },
+        "skills": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Skill names bound to this stage"
+        },
+        "persona": {
+          "type": "string",
+          "description": "Optional agent persona for this stage"
+        },
+        "handoff_to": {
+          "type": "string",
+          "pattern": "^[a-z0-9_-]+\\.[a-z0-9_-]+$",
+          "description": "Cross-lifecycle handoff target in format 'lifecycle.stage'"
+        }
+      },
+      "additionalProperties": true
+    },
+    "artifact": {
+      "type": "object",
+      "required": ["name"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Artifact file name"
+        },
+        "type": {
+          "type": "string",
+          "description": "Artifact type (markdown, json, yaml, etc.)"
+        }
+      },
+      "additionalProperties": true
+    }
+  }
+}

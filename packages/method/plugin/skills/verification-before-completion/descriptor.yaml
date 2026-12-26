@@ -1,0 +1,31 @@
+skill: verification-before-completion
+architecture: |-
+  A non-user-invocable gate that auto-activates whenever a story or response is about to claim DONE, and
+  enforces CHARTER II.2 through one ordered five-step sequence — Identify the proving command, Run it fresh,
+  Read the full output including exit codes and warnings, Verify the output actually confirms the claim
+  rather than merely looking green, and only then Claim. Three lookup tables carry the enforcement: an
+  acceptable-versus-unacceptable evidence table, an applicability list (task complete, tests pass, marking a
+  story DONE, any commit, push, or PR), and a red-flag table that pre-refutes the six standard
+  rationalisations for skipping. Project-specific commands come from CLAUDE.md, never hardcoded, and run in
+  the fixed order typecheck, lint, tests, security scan, build.
+features:
+  - Rationalisation-refutation table — each excuse for skipping ("I'm confident", "I just ran it", "it's trivial", "should pass now") is paired with its rebuttal, so the gate resists the specific arguments used to bypass it.
+  - Evidence is defined by contrast, not adjective — pasted test output with pass counts versus "tests should pass", a real git diff versus "I updated the file".
+  - Verify-at-every-step rather than at the end, on the reasoning that a broken step makes every later step wrong.
+  - As a chain gate it must emit a typed PASS/FAIL result whose evidence items come from the fresh run; absent, unparseable, or schema-invalid emissions are treated as FAIL, so silence never passes.
+implementation:
+  - where: .claude/skills/verification-before-completion/SKILL.md
+    symbol: "## The Five-Step Gate"
+    does: The ordered Identify / Run / Read / Verify / Claim sequence that must complete before any completion language is used.
+  - where: .claude/skills/verification-before-completion/SKILL.md
+    symbol: "## Red Flags — Rationalizations to Reject"
+    does: Pairs each common skip-excuse with its rebuttal, closing the reasoning paths that normally precede false completion.
+  - where: .claude/skills/verification-before-completion/SKILL.md
+    symbol: "## Typed Gate Emission (Chain Protocol)"
+    does: Defines the gate-result JSON written under the chain run directory, the requirement that PASS carry at least one fresh-run evidence item, and the fail-closed rule.
+  - where: packages/method/chains/gates/build-verify.control.json
+    symbol: gate-build-verify
+    does: The mechanical check floor bound to this skill as the build-verify gate — fail_closed true, verdict all_checks_pass, with concrete json_valid and command checks.
+  - where: packages/method/chains/ledger/chain_ledger.py
+    symbol: evaluate_gate_emission
+    does: The runner-side evaluator that turns an absent or malformed gate emission into FAIL, which is what makes the skill's fail-closed rule structural rather than advisory.

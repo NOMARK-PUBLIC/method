@@ -1,0 +1,36 @@
+skill: subagent-dispatch
+architecture: |-
+  A four-step gate on parallelism, not a parallelism helper. Work is first partitioned into domains that
+  are self-contained, non-overlapping in files, and separately verifiable; each domain then gets a
+  self-contained prompt that deliberately does NOT inherit parent session context; each spawn is scored
+  and model-pinned through the allocation rubric before it launches; all agents go out at once; and the
+  lead independently re-runs verification for every returned result before integrating.
+features:
+  - >-
+    Carries an explicit "When NOT to Deploy" half — interconnected failures, shared-resource contention,
+    and still-exploratory debugging are named as reasons to stay sequential.
+  - >-
+    Subagent prompts are specified as a fixed five-section template (Task, Context, Scope, Acceptance
+    Criteria, Output Format) with scope stated as exact files, so "fix all tests" is never a valid brief.
+  - >-
+    Model selection is not left to intuition — the tier table is explicitly labelled intuition and the
+    authoritative pin comes from a per-agent allocation score recorded with an allocation id.
+  - >-
+    Integration is anti-collusion by construction; accepting a teammate's DONE without the lead re-running
+    its verification is classified as an S1 breach rather than a style preference.
+implementation:
+  - where: .claude/skills/subagent-dispatch/SKILL.md
+    symbol: "Step 1: Identify Independent Domains"
+    does: the three-part partition test (self-contained, non-overlapping files, independently verifiable)
+  - where: .claude/skills/subagent-dispatch/SKILL.md
+    symbol: "Step 2: Create Focused Prompts"
+    does: the prompt template plus the rule that parent context is never inherited and output must be structured
+  - where: .claude/skills/subagent-dispatch/SKILL.md
+    symbol: "Step 3: Dispatch in Parallel"
+    does: per-agent allocation scoring, pinning model plus effort on the spawn, and the outcome recording call
+  - where: .claude/skills/subagent-dispatch/SKILL.md
+    symbol: "Step 4: Review and Integrate"
+    does: lead re-verification, file-conflict check, full-suite run, then merge
+  - where: .nomark/config/model-allocation.json
+    symbol: rubric
+    does: the scoring rubric and model catalog the dispatch step pins each agent against

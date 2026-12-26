@@ -1,0 +1,15 @@
+{
+  "name": "nomark-method-marketplace",
+  "owner": {
+    "name": "Nomark"
+  },
+  "description": "Private marketplace hosting the Nomark Method governed Claude Code harness.",
+  "plugins": [
+    {
+      "name": "nomark-method",
+      "source": "./plugin",
+      "description": "The Nomark Method governed Claude Code harness.",
+      "version": "4.6.0"
+    }
+  ]
+}

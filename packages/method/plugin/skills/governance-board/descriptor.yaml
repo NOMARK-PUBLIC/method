@@ -1,0 +1,38 @@
+skill: governance-board
+architecture: |-
+  The seat definitions themselves — the reference bench the /board protocol convenes against. Eleven seats
+  are partitioned across three benches (TRUE, SOUND, WORTH IT), each seat guarding one region of the NOMARK
+  Decision Ontology and carrying explicit REJECT conditions rather than a vague remit. A decision-class table
+  selects a matched quorum on top of the two permanently seated seats (4 Authority, 10 Alignment); each
+  seated seat states its charge, applies its REJECT conditions, and returns PASS / CONCERN / REJECT / N-A;
+  resolution then reads the seat CLASS of any REJECT rather than counting verdicts.
+features:
+  - >-
+    Seats carry operational REJECT conditions, not just a persona — seat 1 rejects on unpasted evidence, seat 4
+    rejects on any Article II immutable, so a verdict is checkable rather than a matter of taste.
+  - >-
+    Verdict algebra is class-based. Authority REJECT is an absolute HALT, Alignment REJECT halts and escalates
+    to the objective-setting principal, Bench I/II blocks and hardens, Bench III escalates, and Ambition
+    (seat 11) is bounded so it can raise a ceiling but never lower a floor or override a HALT.
+  - >-
+    The Adversary is an instrument rather than a twelfth seat — it runs BEFORE the Board, in an isolated
+    session on a different model, and its objections enter as Board inputs.
+  - >-
+    The skill records and verifies seat-level advisory evidence against the BoardVerdict standard;
+    calibration, isolation and authority remain distinct claims requiring independent evidence.
+implementation:
+  - where: .claude/skills/governance-board/SKILL.md
+    symbol: "## The Eleven Seats"
+    does: defines all eleven seats across three benches, each with its guarded ontology region and REJECT conditions
+  - where: .claude/skills/governance-board/SKILL.md
+    symbol: "## Seat Selection — the matched quorum"
+    does: the decision-class table mapping a decision to the seats added beyond 4 and 10, and to Adversary necessity
+  - where: .claude/skills/governance-board/SKILL.md
+    symbol: "## Resolve by seat class, not by tally"
+    does: turns seat verdicts into HALT, HALT-AND-ESCALATE, BLOCK AND HARDEN, ESCALATE or PROCEED by seat class
+  - where: CHARTER.md
+    symbol: "## Article III — The Governance Board"
+    does: the constitutional source this skill operationalises, and the authority the seat text derives from
+  - where: board-redesign/governance-board-v2-design.md
+    symbol: "## 4. The coverage proof"
+    does: the v2 design argument for why eleven seats cover the ontology, including pairwise-overlap disclosure

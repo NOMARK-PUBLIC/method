@@ -1,0 +1,34 @@
+skill: resource-graph
+architecture: |-
+  A hallucination guard that fires on write, not on request. It auto-activates whenever infrastructure text is
+  about to be typed — terraform, compose files, k8s manifests, .env, connection strings, CI configs — and
+  interposes a six-step lookup protocol against `.nomark/resources.json` before the value is written. Each node
+  is typed by an ID prefix, carries its own `provider` field and a verification command that proved it, and
+  ages through a status ladder (active, stale past 30 days, unreachable, decommissioned, unverified). Edges
+  give the graph its shape, so a resource can be traced to its parent, its host and its consumers.
+features:
+  - The protocol's terminal branch is a stop, not a guess — a reference that is neither in the graph nor
+    confirmed by a discovery command halts the write and is reported to the user.
+  - Provider-agnostic by construction — Azure, AWS, GCP, Vercel, Supabase and custom services share one graph
+    because the provider lives on the node, not on the file.
+  - Five population methods with different trust levels — live CLI discovery and terraform state produce
+    verified nodes, while env-file import and code scan produce unverified ones, because a code reference is
+    not proof a resource exists.
+  - Verification decays on a clock rather than staying true forever — nodes past 30 days go stale and past 90
+    days are surfaced in the session briefing.
+implementation:
+  - where: .claude/skills/resource-graph/SKILL.md
+    symbol: "## The Lookup Protocol"
+    does: the numbered stop-search-verify-or-halt sequence that runs before any infrastructure reference is written
+  - where: .claude/skills/resource-graph/SKILL.md
+    symbol: "## Node Types"
+    does: maps each node type to its ID prefix, provider, and the exact command that verifies it
+  - where: .claude/skills/resource-graph/SKILL.md
+    symbol: "## Staleness and Decay"
+    does: the age thresholds that move a verified node to stale and then to re-verification
+  - where: .claude/skills/resource-graph/SKILL.md
+    symbol: "## Anti-Patterns"
+    does: names the five rationalisations that reintroduce guessing, including reusing last session's memory
+  - where: .nomark/resources.json
+    symbol: nodes
+    does: the live graph this skill reads — verified infrastructure truth, kept separate from the work-traceability graph

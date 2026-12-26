@@ -1,0 +1,34 @@
+skill: test-generate
+architecture: |-
+  A static-analysis-then-emit test generator. Source files are parsed into an inventory of testable units
+  (functions with args, return annotations, decorators, docstrings and a complexity score; classes with
+  their bases and public methods), and that inventory is fed to per-framework emitters — pytest, Jest,
+  React Testing Library — each producing a happy path, an empty/null-input case and an error case per
+  unit. A coverage pass then re-reads the runner's JSON output to find uncovered lines and generates
+  targeted tests for those gaps, plus fixtures for external dependencies.
+features:
+  - >-
+    The file opens with a delimited anti-reward-hacking preamble that forbids hard-coding test cases and
+    requires reporting an infeasible or contradictory task instead of faking a pass.
+  - >-
+    Generation is driven by parsed structure rather than by reading prose — private members are skipped,
+    class tests get a fixture, and mock argument names are derived from the real parameter names.
+  - >-
+    Coverage is closed-loop — gaps found in the runner's report feed back into a second generation pass
+    aimed only at the uncovered lines.
+implementation:
+  - where: .claude/skills/test-generate/SKILL.md
+    symbol: "1. Analyze Code for Test Generation"
+    does: the TestGenerator class whose _analyze_python walks the AST into functions and classes metadata
+  - where: .claude/skills/test-generate/SKILL.md
+    symbol: "2. Generate Python Tests with pytest"
+    does: _generate_function_tests and _generate_class_tests emit success, empty-input and error cases per unit
+  - where: .claude/skills/test-generate/SKILL.md
+    symbol: "3. Generate JavaScript/TypeScript Tests with Jest"
+    does: JestTestGenerator builds TestCase records and formats them into a describe/it suite
+  - where: .claude/skills/test-generate/SKILL.md
+    symbol: "5. Coverage Analysis and Gap Detection"
+    does: CoverageAnalyzer parses the coverage JSON, lists missing lines, and generates tests for those gaps
+  - where: .claude/skills/test-generate/SKILL.md
+    symbol: "6. Mock Generation"
+    does: generate_mock_objects emits a pytest fixture per external dependency with a spec-bound Mock

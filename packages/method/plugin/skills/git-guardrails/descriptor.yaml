@@ -1,0 +1,48 @@
+skill: git-guardrails
+architecture: |-
+  An installer for a third, independent enforcement layer against destructive git. The bundled hook
+  is a short bash script that reads the PreToolUse payload from stdin, extracts `tool_input.command`
+  with jq, matches it against a fixed array of extended-regex patterns, and on any hit writes a
+  BLOCKED line to stderr and exits 2 — deterministic, stateless, and indifferent to trust score or
+  policy configuration. The skill's five steps install it — ask project or global scope, copy the
+  script byte-identically and chmod it, merge (never overwrite) a Bash-matcher command hook into the
+  existing PreToolUse array, offer pattern customisation on the copy rather than the bundled
+  original, and verify by piping a crafted JSON payload through the copied script and reading both
+  the exit code and stderr.
+features:
+  - Defence in depth by design — it sits beneath CHARTER Article II and the governance-capture hook,
+    and is built to still fire when a policy layer is misconfigured, disabled via
+    NOMARK_DISABLED_HOOKS, or bypassed.
+  - The install is additive by contract — the settings edit merges into the existing PreToolUse array
+    so the governance, resource-graph and other hooks keep running alongside it.
+  - Verification is two-sided and evidence-based — a dangerous command must exit 2 with a BLOCKED
+    line and a benign one must exit 0 silently, with the actual exit codes pasted.
+  - Loosening the pattern list is framed as a CHARTER Article II decision requiring a deliberate
+    owner choice, not a default the agent may take to make a command pass.
+implementation:
+  - where: .claude/skills/git-guardrails/scripts/block-dangerous-git.sh
+    symbol: DANGEROUS_PATTERNS
+    does: >-
+      The nine grep -qE patterns matched against the extracted command — git push, reset --hard,
+      clean -f and -fd, branch -D, the escaped `git checkout \.` and `git restore \.` forms, plus bare
+      push --force and reset --hard — each hit exiting 2 with a BLOCKED message on stderr.
+  - where: .claude/skills/git-guardrails/SKILL.md
+    symbol: "### 3. Wire the hook into settings"
+    does: >-
+      The literal project and global settings JSON for a Bash-matcher command hook with an explicit
+      timeout, and the instruction to merge rather than replace the existing array.
+  - where: .claude/skills/git-guardrails/SKILL.md
+    symbol: "### 5. Verify"
+    does: >-
+      The two piped-JSON test commands and the requirement to print and read the exit code, since
+      "should work" is not evidence under the verification protocol.
+  - where: .claude/settings.json
+    symbol: permissions
+    does: >-
+      The harness-level layer this hook backs up; its deny list already refuses `git push --force*`
+      and `git reset --hard*`, and the hooks block it sits beside already carries a PreToolUse array.
+  - where: .claude/skills/git-guardrails/SKILL.md
+    symbol: "## Where this sits in NOMARK"
+    does: >-
+      Places the hook as the third layer under CHARTER Article II and governance-capture, and states
+      that it enforces a subset of the charter mechanically rather than replacing it.

@@ -1,0 +1,34 @@
+skill: audit
+architecture: |-
+  A gated four-pass repository audit that ends in an executable remediation plan. Pass 0 establishes a
+  baseline — if SOLUTION.md is missing or is still the blank template it is inferred from README, manifests,
+  directory shape, git log and CI config, then presented for owner approval before anything else runs. Pass 1
+  walks every file on disk (tracked, gitignored, untracked, generated) and catalogues it with no judgment.
+  Pass 2 judges each file on six scored dimensions and layers on security scanning, dependency CVEs, dead
+  code, architecture drift, test coverage and resource-graph cross-referencing. Pass 3 converts findings into
+  atomic CHARTER-priority-ordered REM stories that load straight into progress.md for /build. State lives in
+  .audit/state.json so large repos chunk by directory and resume mid-pass.
+features:
+  - "Separates discovery from judgment — Pass 1 is pure inventory with no verdicts, which is what makes the Pass 2 findings attributable and the diff between audits meaningful."
+  - "Gitignored files get a tracked, human-decided permissions ledger (.audit/permissions.json) with approved/denied/flagged/pending statuses and recorded hashes, and secret patterns are reported without ever printing the secret value."
+  - "Cross-references every discovered infrastructure reference against .nomark/resources.json, flagging unregistered ones as possible hallucinations from past sessions rather than trusting the code."
+  - "Gates between every pass and preserves prior runs by date-suffixing, so `/audit diff` can report new, resolved and changed findings across time."
+implementation:
+  - where: packages/method/nomark_v2/code/claude-harness/skills/audit/SKILL.md
+    symbol: "## Pass 0: SOLUTION.md Gate"
+    does: Mandatory baseline pass — infers and drafts a SOLUTION.md from repo evidence and blocks Pass 1 until the owner approves it.
+  - where: packages/method/nomark_v2/code/claude-harness/skills/audit/SKILL.md
+    symbol: "## Pass 1: Inventory"
+    does: Walks the disk via find plus the three git ls-files variants, classifies every file and records size, mtime, type and a hash for gitignored files.
+  - where: packages/method/nomark_v2/code/claude-harness/skills/audit/SKILL.md
+    symbol: "## Pass 2: Assessment"
+    does: Scores files on Belongs / Security / Health / Tested / Documented / Architecture and runs the dependency, dead-code, coverage and resource-graph sweeps.
+  - where: packages/method/nomark_v2/code/claude-harness/skills/audit/SKILL.md
+    symbol: "## Pass 3: Remediation PRD"
+    does: Emits P0-P3 ordered atomic REM stories with done-when commands, batching and phasing when the count exceeds twenty.
+  - where: packages/method/nomark_v2/code/claude-harness/skills/audit/SKILL.md
+    symbol: "## Permissions System"
+    does: Defines .audit/permissions.json, its four statuses, and the interactive approval flow behind `/audit permissions`.
+  - where: .nomark/resources.json
+    symbol: nodes
+    does: The verified infrastructure graph whose node set Pass 2 cross-references discovered references against, appending newly found ones as unverified.

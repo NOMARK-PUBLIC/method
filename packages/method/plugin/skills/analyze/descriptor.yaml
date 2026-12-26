@@ -1,0 +1,30 @@
+skill: analyze
+architecture: |-
+  A pre-execution consistency and coverage gate that runs at the PLAN to BUILD boundary, before any code or
+  deliverable exists. It layers three passes in a fixed order — deterministic mechanical checks first, then
+  judgment-only checks applied on top of those findings, then a cross-vendor review round — and only then
+  issues a verdict. The ordering is the design: cheap evidence is gathered before expensive judgment is spent.
+features:
+  - Mechanical checks run first and are explicitly labelled evidence rather than judgment, so a later
+    judgment pass layers onto measured findings instead of re-deriving them by opinion.
+  - A cross-vendor round enforces that whoever authored the plan does not review it, closing the same-model
+    review gap that every other pre-build gate had.
+  - A CRITICAL finding routes back to clarification and never proceeds to build, making the gate genuinely
+    blocking rather than advisory.
+  - An unavailable reviewer is reported as a stated non-result, never assumed to be a pass.
+implementation:
+  - where: .claude/skills/analyze/SKILL.md
+    symbol: "1. Mechanical checks (deterministic — this is evidence, not judgment)"
+    does: the deterministic pass whose output the later judgment pass is required to build on
+  - where: .claude/skills/analyze/SKILL.md
+    symbol: "3. Cross-vendor review round (whoever made the thing does not check the thing)"
+    does: invokes the bounded adversarial round through a vendor differing from the authoring vendor
+  - where: .claude/skills/analyze/SKILL.md
+    symbol: "4. Verdict"
+    does: turns the three passes into PASS or a blocking finding
+  - where: scripts/analyze-consistency.cjs
+    symbol: analyzePrd
+    does: the deterministic spec-to-plan consistency engine the mechanical pass runs
+  - where: scripts/plan-review-round.cjs
+    symbol: resolveReviewer
+    does: picks the reviewing vendor and fails closed when it matches the authoring vendor

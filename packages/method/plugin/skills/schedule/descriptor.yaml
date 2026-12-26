@@ -1,0 +1,35 @@
+skill: schedule
+architecture: |-
+  A scheduler with two backends and a governance layer over both. `create` validates the name, cron expression
+  and command, runs a CHARTER compliance check that blocks destructive or constitutional-file commands, then
+  picks a mechanism — persistent RemoteTrigger by default, session-scoped CronCreate only on explicit opt-in.
+  A persistent create writes three things, not one: the platform trigger, a brief template under
+  `.nomark/briefs/`, and a registry entry. When the trigger later fires it lands in a fresh session that
+  claims the brief through /intake and routes through /dispatch, closing with /report. The remaining
+  subcommands (list, delete, run, preset, log) read and reconcile that same registry.
+features:
+  - Scheduled triggers fire with no owner present, so external-action commands must carry a `--high-agency`
+    grant issued at create time — the peer-governance-proxy hook re-validates it on every fire and blocks the
+    call otherwise.
+  - Persistence is a first-class choice — RemoteTrigger survives sessions and is the default for governance
+    loops, while CronCreate dies with the session and warns the operator that it will.
+  - "The `list` subcommand reconciles rather than reports — it cross-checks the local registry against the
+    live platform and flags orphans that exist in one but not the other."
+  - Deletion and history are append-only — deleted schedules are marked, never removed, and every execution
+    appends a real outcome to the JSONL log under CHARTER II.2.
+implementation:
+  - where: .claude/skills/schedule/SKILL.md
+    symbol: "## CHARTER Article XII — `--high-agency` on scheduled triggers"
+    does: the required grant arguments (reason, approval, expiry, enumerated scope) and the block that fires without one
+  - where: .claude/skills/schedule/SKILL.md
+    symbol: "## Architecture"
+    does: the CronCreate-versus-RemoteTrigger comparison and the fire-to-intake-to-dispatch-to-report flow diagram
+  - where: .claude/skills/schedule/SKILL.md
+    symbol: "### create"
+    does: input validation, the CHARTER compliance block, mechanism choice, and the trigger plus brief plus registry writes
+  - where: .claude/skills/schedule/SKILL.md
+    symbol: "## Rules"
+    does: bars scheduling destructive commands or edits to CHARTER/NOMARK/SOLUTION, and offsets cron minutes off the hour
+  - where: scripts/high-agency-grant.cjs
+    symbol: revalidate
+    does: the grant re-validation this skill's triggers depend on at each fire, withdrawing on revocation or a trust drop

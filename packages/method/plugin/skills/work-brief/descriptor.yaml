@@ -1,0 +1,31 @@
+skill: work-brief
+architecture: |-
+  A five-step generator for the repo's universal cross-boundary handoff unit — a versioned JSON brief that
+  any later session or sibling repo can pick up without the operator re-typing intent. Step 1 gathers context
+  from the stated intent, any linked Linear issue, the resources graph, and SOLUTION.md. Step 2 derives
+  acceptance criteria that must each be testable, specific and independent, and presents them to the operator
+  for approval before anything is written. Step 3 attaches governance boundaries looked up by work type
+  (bugfix, feature, research, infra), each with a max scope and an explicit approval list. Step 4 writes the
+  brief to .nomark/briefs/ for the same repo or to the portfolio work-queue/{target}/ for a cross-repo
+  handoff, date-prefixed for natural ordering. Step 5 confirms and tells the operator how it gets picked up.
+features:
+  - The brief is a claimable queue record, not a document — it carries status, claimed_by, claimed_at, completed_at and completion_ref, and is immutable once claimed (a change means a new brief).
+  - Governance travels with the work — a type-to-boundary table pins max scope and the approval-required actions, so a research brief is read-only and an infra brief needs approval for all changes.
+  - Operator approval of the acceptance criteria is a hard precondition of writing, and every brief must carry at least one criterion with a runnable verification.
+  - Routing is by destination — same-repo briefs land locally and surface at session start or via /intake, cross-repo briefs land in the portfolio work-queue and require NOMARK_PORTFOLIO_PATH.
+implementation:
+  - where: .claude/skills/work-brief/templates/brief.json
+    symbol: acceptance_criteria
+    does: The concrete brief template — each criterion pairs a statement with its verification command, alongside the source, target, context, governance and claim-lifecycle fields.
+  - where: .claude/skills/work-brief/SKILL.md
+    symbol: "### Step 3: Set Governance Boundaries"
+    does: The work-type table mapping bugfix, feature, research and infra to a max scope and the actions that require an operator gate.
+  - where: .claude/skills/work-brief/SKILL.md
+    symbol: "### Step 4: Write the Brief"
+    does: Selects the local .nomark/briefs/ path or the portfolio work-queue path and specifies the full JSON brief format and id convention.
+  - where: .claude/skills/work-brief/SKILL.md
+    symbol: "## Rules"
+    does: Fixes the invariants — at least one testable criterion, operator sees criteria first, never modify a claimed brief, and briefs reference Linear issues without creating them.
+  - where: .claude/skills/intake/SKILL.md
+    symbol: "## Pending Work"
+    does: The consumer side of the handoff — reads pending briefs from the local and portfolio queues and starts execution against them.

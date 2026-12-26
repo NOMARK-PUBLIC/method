@@ -1,0 +1,42 @@
+{
+  "$schema": "Work brief — universal handoff unit for cross-boundary coordination",
+  "id": "BRF-YYYY-MM-DD-slug",
+  "version": "1.0",
+  "created_at": "",
+  "created_by": "",
+  "source": {
+    "repo": "",
+    "session": "",
+    "trigger": ""
+  },
+  "target": {
+    "repo": "",
+    "capability": "backend|frontend|infra|research|fullstack"
+  },
+  "intent": "",
+  "type": "bugfix|feature|research|infra",
+  "priority": "urgent|normal|low",
+  "acceptance_criteria": [
+    {
+      "criterion": "",
+      "verification": ""
+    }
+  ],
+  "context": {
+    "linear_id": null,
+    "feature_ref": null,
+    "related_commits": [],
+    "related_briefs": [],
+    "notes": ""
+  },
+  "governance": {
+    "max_scope": "",
+    "requires_approval": [],
+    "charter_constraints": []
+  },
+  "status": "pending",
+  "claimed_by": null,
+  "claimed_at": null,
+  "completed_at": null,
+  "completion_ref": null
+}

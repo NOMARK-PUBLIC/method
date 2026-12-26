@@ -1,0 +1,30 @@
+skill: assess
+architecture: |-
+  A short pre-build feasibility pass that sits between /prd and /build. It scopes itself from the PRD or the
+  SOLUTION.md Feature entry, enumerates technical requirements across services, integration points, security
+  and performance, then fills two fixed tables — a risk register scored on probability and impact with a
+  named mitigation per row, and a dependency table whose every row carries an explicit blocker verdict.
+  Those feed a three-phase implementation strategy (foundation, core, integration) and a single
+  Proceed / Proceed with caution / Block recommendation, written to
+  docs/assessments/{feature-slug}-assessment.md as a durable artefact the PRD then consumes.
+features:
+  - "Produces a durable artefact rather than in-session advice — one markdown file per feature under docs/assessments/, so story breakdown and acceptance criteria can cite it."
+  - "Risk is scored, not narrated — five named risk categories (complexity, integration, security, performance, dependencies) each land in a probability/impact/mitigation row."
+  - "Ends in a binding verdict (Proceed / Proceed with caution / Block until condition) instead of an open-ended analysis."
+  - "Bounded by fixed specs — the assessment must not contradict SOLUTION.md, and CHARTER II.7 escalation is required when an irreversible architectural decision surfaces."
+implementation:
+  - where: packages/method/nomark_v2/code/claude-harness/skills/assess/SKILL.md
+    symbol: "### 3. Risk Assessment"
+    does: Defines the risk table shape and the five risk categories every assessment must sweep.
+  - where: packages/method/nomark_v2/code/claude-harness/skills/assess/SKILL.md
+    symbol: "### 4. Dependencies"
+    does: Forces each dependency to a Ready / Not ready status and an explicit blocker yes/no with what is needed.
+  - where: packages/method/nomark_v2/code/claude-harness/skills/assess/SKILL.md
+    symbol: "### 5. Implementation Strategy"
+    does: Splits delivery into the foundation / core / integration phases the PRD later decomposes into stories.
+  - where: packages/method/nomark_v2/code/claude-harness/skills/assess/SKILL.md
+    symbol: "### 6. Generate Assessment"
+    does: Fixes the output template and the docs/assessments/{feature-slug}-assessment.md write path.
+  - where: packages/method/nomark_v2/code/claude-harness/skills/assess/SKILL.md
+    symbol: "## Integration"
+    does: Places the skill in the chain — feeds /prd, must not contradict SOLUTION.md fixed specs, escalates irreversible decisions under CHARTER II.7.

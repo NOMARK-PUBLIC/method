@@ -1,0 +1,38 @@
+skill: hostile-critic
+architecture: |-
+  A structural counterweight to LLM sycophancy inside synthetic persona research. Rather than instructing a
+  persona to disagree, it changes the persona's inputs — construction draws exclusively from a seven-source
+  negative-evidence table (1-star reviews, complaint threads, churn explanations, support escalations,
+  cancellation surveys, competitive switches, regulatory complaints) while positive and balanced evidence is
+  excluded by rule. It then adds five hostile-specific profile fields, overrides the empathy-engine interview
+  rules with seven skeptical-posture rules, and tags every transcript line so downstream readers cannot mistake
+  the informed opposition for the majority.
+features:
+  - >-
+    Non-optional. It must appear in every persona panel, and a panel produced without it is defined as
+    incomplete output that must be flagged rather than quietly shipped.
+  - >-
+    Bias is fixed at the evidence layer, not the instruction layer — negative sourcing is what makes the
+    posture hold, which is why trolling and bad-faith attacks are excluded as having no evidence value.
+  - >-
+    Ships its own sycophancy-failure detector — if this persona agrees along with everyone else, that is treated
+    as a signal to check the evidence chains and rebuild from more negative sources.
+  - >-
+    States that being wrong is acceptable; the deliverable is the set of objections a team must overcome, not a
+    prediction, and criticism that fails scrutiny is read as concept strength.
+implementation:
+  - where: .claude/skills/hostile-critic/SKILL.md
+    symbol: "## Mandatory Status"
+    does: makes inclusion non-negotiable and defines the minimum viable panel as mainstream user plus this persona plus two others
+  - where: .claude/skills/hostile-critic/SKILL.md
+    symbol: "### Evidence Sources (Negative-Weighted)"
+    does: the seven-source harvest table plus the explicit exclusion of positive, balanced and bad-faith material
+  - where: .claude/skills/hostile-critic/SKILL.md
+    symbol: "## Interview Rules (Override Standard Rules)"
+    does: the seven rules that replace standard interview conduct, from default skepticism to challenging the interviewer's framing
+  - where: .claude/skills/hostile-critic/SKILL.md
+    symbol: "## Output Marker"
+    does: the transcript tag preventing downstream consumers from reading these views as representative
+  - where: .claude/skills/empathy-engine/SKILL.md
+    symbol: "### Step 3: Construct Persona Panel (6-9 Personas)"
+    does: the panel table marking this persona MANDATORY and setting the four-persona minimum that includes it

@@ -1,0 +1,64 @@
+skill: instinct-learning
+architecture: |-
+  A confidence lifecycle for reusable patterns, backed by a directory-as-level store. Work
+  observed during a session becomes an instinct record under tasks/instincts/, where the
+  subdirectory (pending, proven, promoted) IS the level and index.json is the registry.
+  Two scoring layers sit on top. The prose confidence model moves a score by event — first
+  observation +0.3, repeat +0.2, user confirmation +0.3, user rejection -0.4, 30-day
+  staleness -0.1 — with thresholds at 0.3 (expired, auto-pruned), 0.7 (proven, written into
+  tasks/lessons.md so session start loads it for free) and 0.9 (eligible for /evolve into a
+  skill). The canonical gates live in .nomark/instincts/gates.json, which the skill defers
+  to: candidate to proven requires a reviewer endorsement, proven to instinct requires 7+
+  successful applications over 14+ days with zero rollbacks plus a trust-agent endorsement,
+  and any rollback resets to candidate and clears the counter. It is model-invocable and
+  fires before /clear, after a debugging sequence resolves, or on /learn.
+features:
+  - >-
+    Promotion piggybacks on an existing load path — proven instincts are appended to
+    tasks/lessons.md under a Proven Instincts section, so they enter every session through
+    the CLAUDE.md read with no extra hook or injection mechanism.
+  - >-
+    Confidence decays; an instinct that stops being used loses score on a 30-day staleness
+    tick and is auto-pruned below 0.3, so the store cannot silently accumulate dead patterns.
+  - >-
+    Demotion is asymmetric and cheap to trigger — a single rollback resets a record to
+    candidate and zeroes its application count, recorded as an append-only ledger row rather
+    than an erasure.
+  - >-
+    Carries an explicit exclusion list — one-off config issues, project-specific facts,
+    general programming knowledge and vague observations are named as not instinct material,
+    which is what keeps the store small enough to auto-inject from.
+implementation:
+  - where: .nomark/instincts/gates.json
+    symbol: promotion_rules
+    does: >-
+      Holds the canonical thresholds the skill defers to — candidate_to_proven with
+      requires_endorsement true, and proven_to_instinct with min_successful_applications 7,
+      max_rollbacks 0, min_age_days 14 and trust_agent_endorsed true.
+  - where: .nomark/instincts/gates.json
+    symbol: application_evidence
+    does: >-
+      Defines what counts as one application (instinct-inject surfaced the record AND that
+      session closed DONE), names the applications.jsonl ledger and the script that counts
+      it, and explicitly excludes mere file-match correlation.
+  - where: scripts/instinct-capture.cjs
+    symbol: capture
+    does: >-
+      Turns session lessons into instinct records — parseLessons reads tasks/lessons.md,
+      contextTerms derives the context_match, recordFor builds the record and render emits
+      the markdown-with-frontmatter file.
+  - where: scripts/instinct-advance.cjs
+    symbol: assess
+    does: >-
+      Applies the gates — readGates loads the thresholds, listProven enumerates candidates,
+      ageDays measures time at level, and move relocates the record between level
+      directories on promotion or rollback demotion.
+  - where: scripts/instinct-decay.cjs
+    symbol: evaluate
+    does: >-
+      Implements the staleness half of the confidence model, deciding per instinct whether
+      to decay or expire it and writing the resulting candidate rows.
+  - where: scripts/instinct-index-generator.cjs
+    symbol: stats
+    does: >-
+      the generator that renders the registry projection the lifecycle maintains — `index.stats` per-level counts alongside the `instincts` map and a rebuilt_at stamp

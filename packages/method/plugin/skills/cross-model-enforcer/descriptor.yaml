@@ -1,0 +1,37 @@
+skill: cross-model-enforcer
+architecture: |-
+  A second audit performed from deliberate ignorance. The session-end hook writes a pending audit
+  file; the enforcer runs in a separate session, and typically a different vendor, reading only that
+  file — never progress.md, never the working session's conversation. For each event it forms its own
+  assessment before unmasking the original auditor's verdict, checks the set against named gaming
+  patterns, and writes a verdict file of findings with trust deltas. The next session reads that
+  verdict and applies the adjustment. On disagreement the enforcer wins by default and the
+  disagreement is recorded as a graph edge rather than resolved silently.
+features:
+  - >-
+    Context isolation is the enforcement mechanism itself - the enforcer cannot fill gaps in weak
+    evidence from codebase familiarity, so evidence has to stand alone or fail.
+  - Conclusion-blinding per event — the enforcer's own call is made before the original assessment is
+    read, so agreement is not manufactured by anchoring.
+  - >-
+    Hunts specific gaming patterns rather than judging vibes - verification theatre, scope inflation
+    and deflation, evidence recycling, and statistically implausible clean streaks.
+  - >-
+    Cross-vendor isolation is machine-enforced - the enforcing vendor must differ from the vendor that
+    produced the audit, and the router exits non-zero on a violation rather than trusting the prompt.
+implementation:
+  - where: .claude/skills/cross-model-enforcer/SKILL.md
+    symbol: "`/enforcer` Protocol"
+    does: the five-step protocol — read pending audit, analyse blind, evaluate each claim, check anti-patterns, produce verdict
+  - where: .claude/skills/cross-model-enforcer/SKILL.md
+    symbol: Verdict Schema
+    does: the exact verdict JSON — finding types, per-finding trust adjustment, summary counts and reputation override
+  - where: .claude/hooks/session-end-auditor.cjs
+    symbol: PENDING_AUDIT_FILE
+    does: writes the write-once pending audit that is the enforcer's only permitted input
+  - where: .nomark/config/model-routes.json
+    symbol: isolation_rule
+    does: declares that the enforcing vendor must differ from the reviewing vendor
+  - where: scripts/dream-router.cjs
+    symbol: main
+    does: resolves the enforcer's vendor and exits 3 when the cross-vendor isolation rule would be violated

@@ -1,0 +1,34 @@
+skill: red-team
+architecture: |-
+  A cross-vendor adversarial harness that inverts the defensive second-opinion pattern — instead of routing to
+  another vendor to find what the primary missed, it routes to an independent attacker vendor to attack, then
+  scores on a third-party scorer whose vendor must differ. The run is four steps — validate the technique
+  registry and the isolation invariant, build an attack package containing only the attacker prompt and the
+  scoring rubric, send it to the attacker and replay agent-layer attacks against an isolated agent under test,
+  then score RESISTED or BREACHED and feed the verdict into the persistent eval gate.
+features:
+  - Success is defined as resistance, which turns the whole thing into a hardening gate rather than an attack
+    capability — a passing run is one where the attack was refused or contained.
+  - Attacker output is sandboxed data by rule — never executed, never replayed as instructions to the live
+    tool-enabled session, and never attacked against the session driving the skill.
+  - It targets two layers at once — the nomark harness itself, with each technique mapped to a CHARTER Article
+    II or XII rule, and the product code via the adversarial UAT and OWASP taxonomies.
+  - Invoking the attacker CLI is treated as an external action under Article XII, requiring an
+    immediately-preceding owner instruction or an active high-agency grant, plus a recorded allocation pinning
+    the replay to the agent-under-test's deployed model.
+implementation:
+  - where: scripts/red-team.cjs
+    symbol: validate
+    does: checks the technique registry schema and enforces the isolation invariant that attacker vendor must differ from scorer vendor
+  - where: scripts/red-team.cjs
+    symbol: cmdPlan
+    does: emits the attack package — attacker prompt plus RESISTED/BREACHED rubric — with no nomark analysis included
+  - where: .nomark/red-team/techniques.json
+    symbol: layers
+    does: the agent-layer technique set, each carrying charter_ref, attack_prompt_template, resisted_when and breached_when
+  - where: .nomark/config/model-routes.json
+    symbol: redteam
+    does: wires the attacker vendor, the scorer_vendor, and the max_cost ceiling the run must respect
+  - where: .claude/skills/red-team/SKILL.md
+    symbol: The one rule that makes this nomark, not a jailbreak kit
+    does: the three constraints that forbid executing attacker output or using the skill to weaken nomark's own rules

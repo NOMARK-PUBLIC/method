@@ -1,0 +1,446 @@
+{
+  "_description": "F-097 executable implementation gates. The ONLY place a governance gate's command may live. A lifecycle criterion (`check:<id>`, `precondition:<id>`) and the changed-scope gate may name an id declared here and nothing else — an unknown id fails closed. Commands are argv arrays spawned with shell:false and take no interpolated input, so a manifest author chooses WHICH gate runs, never WHAT it runs. Runner + rules: scripts/check-registry.cjs.",
+  "_anti_weakening": "Adding a check here arms a gate; it can never disarm one. `optional:` may not wrap `check:` (scripts/lifecycle-engine.cjs refuses it), so a stage cannot make its own executable gate advisory by authoring. Raising a timeout, widening a scope's match, or deleting a check to make a red gate green is the anti-gaming failure named in docs/reference/fail-closed-evaluation.md — fix the work.",
+  "_declared_is_not_armed": "A `checks` entry is a CAPABILITY — a command the gate runner is permitted to spawn. A `scopes` entry is the CLAIM that some path family is governed. Only a scope arms anything. The distinction is deliberate: this feature exists because the harness described gates it did not run, and quietly listing a command would repeat that.",
+  "_ordering": "Within a scope, `checks` run in declared order, and `checksForPaths` preserves both scope order and within-scope order. The `workspace-code` scope depends on that: `estate-facts-prebuild` must run before `workspace-typecheck`. Pinned by a named test in scripts/__tests__/check-registry.test.cjs — do not reorder a scope's checks casually.",
+  "_prerequisites_not_exclusions": "`workspace-typecheck` looked unarmable at first: on a fresh clone `pnpm -w run typecheck` fails in @nomark/panel with TS2307, because `src/facts/generated/` is gitignored (packages/cloud/apps/panel/.gitignore:9). That reads like a target red on arrival, which would be a reason NOT to gate on it — arming a gate against a known-red target trains people to bypass it. It was neither: the suite has an undeclared PREREQUISITE, and ci.yml:60-65 already runs it (`node scripts/derive-estate-facts.cjs --prebuild`) with a comment explaining that turbo does not order typecheck after build's prebuild. Declaring the prerequisite as an ordered check turns an apparent exclusion into a real gate — measured 2026-08-30 after the prebuild: typecheck 18/18 tasks, tests 32/32. The general lesson is worth keeping: before excluding a check as 'red on arrival', find out WHY it is red. An unmet prerequisite is not a defect, and treating it as one loses a gate you could have had.",
+  "version": "1",
+  "defaults": {
+    "timeout_ms": 120000
+  },
+  "checks": {
+    "harness-script-tests": {
+      "argv": [
+        "node",
+        "--test",
+        "packages/method/nomark_v2/code/scripts/__tests__/*.test.cjs"
+      ],
+      "timeout_ms": 900000,
+      "description": "The governance scripts' own suite (~880 tests). Guards scripts/ and .claude/hooks/ — the code that enforces every other gate. The glob is expanded by node's own --test resolver, not by a shell; a bare directory argument is treated as a module by node 22 and fails to resolve."
+    },
+    "registry-reconciles": {
+      "argv": [
+        "node",
+        "scripts/registry-check.cjs"
+      ],
+      "timeout_ms": 120000,
+      "description": "Skill/agent registry reconciles with what is on disk, and no skill claims an enforcer it does not have."
+    },
+    "ndo-conformance": {
+      "argv": [
+        "node",
+        "scripts/ndo-harness-check.cjs",
+        "run"
+      ],
+      "timeout_ms": 300000,
+      "description": "NDO harness conformance — evidence citations resolve to files that exist."
+    },
+    "gate-registry-valid": {
+      "argv": [
+        "node",
+        "scripts/check-registry.cjs",
+        "validate"
+      ],
+      "timeout_ms": 60000,
+      "description": "This registry parses, every scope resolves to a declared check, and no key is silently dropped."
+    },
+    "changed-scope": {
+      "argv": [
+        "node",
+        "scripts/check-registry.cjs",
+        "gate"
+      ],
+      "timeout_ms": 900000,
+      "description": "Run every check whose scope matches what this session changed. The criterion a lifecycle stage names when it wants 'everything governing my diff passed'. A scope may never contain this check — the loader refuses the recursion."
+    },
+    "estate-facts-prebuild": {
+      "argv": [
+        "node",
+        "scripts/derive-estate-facts.cjs",
+        "--prebuild"
+      ],
+      "timeout_ms": 300000,
+      "description": "PREREQUISITE, not an assertion — the one check here with a side effect. Regenerates packages/cloud/apps/panel/src/facts/generated/, which is gitignored, so panel#typecheck reads TS2307 without it. Must run BEFORE workspace-typecheck; ci.yml:60-65 runs the identical command for the identical reason."
+    },
+    "workspace-typecheck": {
+      "argv": [
+        "pnpm",
+        "-w",
+        "run",
+        "typecheck"
+      ],
+      "timeout_ms": 900000,
+      "description": "Workspace typecheck (18 tasks). Needs node_modules (scripts/cloud-bootstrap.sh --wait) and the estate-facts prebuild ahead of it."
+    },
+    "workspace-tests": {
+      "argv": [
+        "node",
+        "ops/scripts/linux-evidence.cjs"
+      ],
+      "timeout_ms": 900000,
+      "description": "Workspace test suite. Linux runs all of it. Elsewhere a green Linux CI run covers packages unchanged since it, and the changed ones are tested here. Needs node_modules, gh and the estate-facts prebuild."
+    },
+    "solution-approved": {
+      "argv": [
+        "node",
+        "scripts/lifecycle-preconditions.cjs",
+        "solution-approved"
+      ],
+      "timeout_ms": 30000,
+      "description": "SOLUTION.md marks a Feature approved. The design lifecycle's anchor entry gate."
+    },
+    "no-governance-doc": {
+      "argv": [
+        "node",
+        "scripts/lifecycle-preconditions.cjs",
+        "no-governance-doc"
+      ],
+      "timeout_ms": 30000,
+      "description": "No repo-root governance.md yet — the greenfield design path has not already run."
+    },
+    "scope-aliases": {
+      "argv": [
+        "node",
+        "scripts/check-scope-aliases.cjs"
+      ],
+      "timeout_ms": 60000,
+      "description": "Every repo-root alias into the vendored harness is a tracked symlink (mode 120000) resolving to the copy a gate scope actually covers. A regular file at an alias path is still read by tooling but matched by no scope, so gates go silently dead."
+    },
+    "venture-scope": {
+      "argv": [
+        "node",
+        "scripts/check-venture-scope.cjs"
+      ],
+      "timeout_ms": 30000,
+      "description": "New Venture Gate — no epic is ACTIVE in SOLUTION.md without an owner ratification record. EXPERIMENT capacity is zero; no agent opens a slot."
+    },
+    "vendor-routes-valid": {
+      "argv": [
+        "node",
+        "scripts/check-vendor-routes.cjs",
+        "--strict-root"
+      ],
+      "timeout_ms": 30000,
+      "description": "The cross-vendor route config at the path dream-router.cjs and red-team.cjs actually read declares >= 2 distinct non-script vendors and holds both isolation invariants (enforce != review; redteam attacker != scorer), with the technique registry present."
+    },
+    "router-build-prebuild": {
+      "argv": [
+        "pnpm",
+        "--filter",
+        "@nomark-ai/router",
+        "build"
+      ],
+      "timeout_ms": 300000,
+      "description": "PREREQUISITE, not an assertion — rebuilds the router dist that scripts/route.cjs loads and refuses (exit 2) when older than its src. Must run BEFORE dream-routes-generated; ci.yml builds the router before its governance suite for the same reason. In a project with no @nomark-ai/router package pnpm matches nothing and this is a no-op."
+    },
+    "dream-routes-generated": {
+      "argv": [
+        "node",
+        "scripts/route.cjs",
+        "dream-routes",
+        "--check"
+      ],
+      "timeout_ms": 60000,
+      "description": "The committed model-routes.json is exactly what the provider catalog rows named by the router policy's P3 role rows and model-routes.template.json generate (STORY-R14). Fix drift with: node scripts/route.cjs dream-routes --write. Prints SKIP and passes only in a root whose .nomark/config holds neither the catalog nor the template; a root with no .nomark/config exits 2."
+    },
+    "harness-doctor-loop": {
+      "argv": [
+        "node",
+        "scripts/check-harness-doctor-loop.cjs"
+      ],
+      "timeout_ms": 30000,
+      "description": "The docs-pegged harness-doctor loop binding is well-formed: the LOOP-001 spec parses, its prompt still runs Phase 0 against the watermark, its cron matches the progress.md arming record, and any existing watermark is fresh. Pass no flags: --max-age-days exists so the ceiling can be TIGHTENED and unit-tested, and a widening value here would be a visible diff."
+    },
+    "owner-queue-measurable": {
+      "argv": [
+        "node",
+        "scripts/check-owner-queue-instrument.cjs"
+      ],
+      "timeout_ms": 10000,
+      "description": "Every non-CLEARED ship-queue item carries a real, non-future opened_on, and the owner-queue depth and oldest-item age are PRINTED as evidence. No threshold is asserted on those numbers: no ratified ceiling exists, and inventing one would be a fabricated metric."
+    },
+    "scheduled-task-posture": {
+      "argv": [
+        "node",
+        "scripts/check-scheduled-task-posture.cjs"
+      ],
+      "timeout_ms": 15000,
+      "description": "Every cowork scheduled task declaring a Slack/Linear surface has a posture record with a resolvable citation; a grant posture must name a grant high-agency-grant.cjs reports active. Declaration integrity only — nothing here runs in Claude Desktop, so this cannot refuse a Desktop task."
+    },
+    "ship-queue-schema-valid": {
+      "argv": [
+        "node",
+        "scripts/check-ship-queue-schema.cjs"
+      ],
+      "timeout_ms": 15000,
+      "description": "The owner ship-queue register validates against .nomark/schemas/ship-queue.schema.json — required fields, types, enums, patterns, additionalProperties:false and the CLEARED-requires-evidence conditional. Shape only, never that an item's content is true."
+    },
+    "owner-packet-shape": {
+      "argv": [
+        "node",
+        "scripts/check-owner-packet.cjs"
+      ],
+      "timeout_ms": 15000,
+      "description": "Every ship-queue item opened on or after the 2026-09-03 ratchet carries a decision-ready packet (>= 2 options, a recommendation drawn from them, risk_level, reversibility, cost_of_reversal) and a valid interrupt_class. Presence and shape only — whether a packet is sound stays the FN-OO review-Authorization holder's judgment."
+    },
+    "owner-queue-sla": {
+      "argv": [
+        "node",
+        "scripts/check-owner-queue-sla.cjs"
+      ],
+      "timeout_ms": 60000,
+      "description": "Every owner-queue item opened on or after 2026-09-03 declares a response band, and any declared band already exceeded carries a written breach note. Gates the RECORD that makes latency measurable, never the owner's latency itself."
+    },
+    "ip-classification": {
+      "argv": [
+        "node",
+        "scripts/check-ip-classification.cjs"
+      ],
+      "timeout_ms": 120000,
+      "description": "Registered public packages carry an OPEN IP-domain classification and name no private mandate (WAYS-OF-WORKING.md content gate, clauses (b) and (c)). Clause (a), the unsourced-factual-claim rule, has no machine boundary and is deliberately not asserted."
+    },
+    "lifecycle-manifests-complete": {
+      "argv": [
+        "node",
+        "scripts/check-lifecycle-manifests.cjs"
+      ],
+      "timeout_ms": 30000,
+      "description": "Every lifecycle stage declares persona + trust_gate and the manifest validates against schema.json. RED TODAY on ops.yaml's three stages, which declare neither; those values are an owner ratification under CHARTER XI.3, not a repair a builder may invent."
+    },
+    "toolsmith-discover-fresh": {
+      "argv": [
+        "node",
+        "scripts/toolsmith-gate.cjs",
+        "discover-fresh"
+      ],
+      "timeout_ms": 60000,
+      "description": "F-101 toolsmith S1: re-runs discovery for the bound instance and refuses on source sha256 drift (SURFACE_STALE), an unbindable graph node (STALE_NODE) or a delegate while delegates_allowed=false (WRAPS_EXTERNAL). Instance-bound: reads TOOLSMITH_INSTANCE and exits 2 when unset, so it is a lifecycle stage criterion (toolsmith.yaml), never armed by a changed-scope."
+    },
+    "toolsmith-guard": {
+      "argv": [
+        "node",
+        "scripts/toolsmith-gate.cjs",
+        "guard"
+      ],
+      "timeout_ms": 120000,
+      "description": "F-101 toolsmith S3: a python3 -I ast walk — imports subset the warm set (DENIED_IMPORT), no deny-name call, no host/URL literal or decoded assembly of one (UNBOUND_HOST), the manifest equals the gap, the line cap holds (SIZE) and the policy sha256 matches the value knight's lock pins (POLICY_STALE). Instance-bound: exits 2 without TOOLSMITH_INSTANCE."
+    },
+    "toolsmith-sandbox": {
+      "argv": [
+        "node",
+        "scripts/toolsmith-gate.cjs",
+        "sandbox"
+      ],
+      "timeout_ms": 600000,
+      "description": "F-101 toolsmith S4: runs every unseen case through the three-layer sandbox (default-deny audit allowlist, out-of-band os._exit(77) denial, kernel unshare fence) with the verdict read parent-side from a nonce pipe, never a child-written frame. NONDETERMINISTIC on a differing re-run, COLLUSION on a shared allocation id or source, TESTER_UNDERALLOCATED below the smith's tier. Instance-bound: exits 2 without TOOLSMITH_INSTANCE."
+    },
+    "toolsmith-register": {
+      "argv": [
+        "node",
+        "scripts/toolsmith-gate.cjs",
+        "register"
+      ],
+      "timeout_ms": 120000,
+      "description": "F-101 toolsmith S5: hashes the source and writes an HMAC-sealed tool record embedding both allocation snapshots (so converge never needs the git-ignored ledger); BUDGET_EXHAUSTED on the 4th mint in a session; --call is SESSION_SCOPE and DIGEST_MISMATCH guarded. Instance-bound: exits 2 without TOOLSMITH_INSTANCE."
+    },
+    "toolsmith-converge": {
+      "argv": [
+        "node",
+        "scripts/toolsmith-gate.cjs",
+        "converge"
+      ],
+      "timeout_ms": 60000,
+      "description": "F-101 toolsmith Stop-time reconciliation over disk: every registry record's source sha256, policy sha256 and promotion manifest recompute, every completed stage has a ledger row (UNLEDGERED_TRANSITION), no instance is half-minted, no owner_approval is unbacked. The ONE standalone toolsmith verb — a green no-op on a clean tree — so it is the only one the toolsmith-policy scope arms."
+    },
+    "toolsmith-promote": {
+      "argv": [
+        "node",
+        "scripts/toolsmith-gate.cjs",
+        "promote"
+      ],
+      "timeout_ms": 60000,
+      "description": "F-101 toolsmith S6, the one owner hard gate: accepts an owner_approval row only when it carries an authorization_manifest_id that authorize.cjs verify accepts and whose approval string matches owner-signature.json, and re-hashes the source (stale hash or unverifiable manifest → refused). Instance-bound: exits 2 without TOOLSMITH_INSTANCE."
+    },
+    "skill-listing-budget": {
+      "argv": [
+        "node",
+        "scripts/check-skill-listing-budget.cjs"
+      ],
+      "timeout_ms": 30000,
+      "description": "The model-visible skill listing, plus the claude.ai reserve that shares its window, fits SLASH_COMMAND_TOOL_CHAR_BUDGET; no visible description exceeds 200 chars; no skill is dead (hidden and not user-invocable); no SKILL.md frontmatter is unparseable. An unreadable or non-integer budget refuses (exit 2) rather than guessing. Asserts only that the listing fits, never that any skill is well chosen, and never that the reserve is current: it is a Reported measurement (2026-09-29), not observed at gate time. The remedy for red is trimming the listing, never raising the budget."
+    }
+  },
+  "scopes": [
+    {
+      "id": "governance-scripts",
+      "description": "The enforcement code itself. A change here can silently disarm every other gate, so it carries the strictest scope.",
+      "match": [
+        "packages/method/nomark_v2/code/scripts/**/*.cjs",
+        "packages/method/nomark_v2/code/claude-harness/hooks/**/*.cjs"
+      ],
+      "checks": [
+        "harness-script-tests",
+        "registry-reconciles"
+      ]
+    },
+    {
+      "id": "gate-config",
+      "description": "The gate registry and the lifecycle manifests that name its checks. Paths are the canonical targets: the repo-root .nomark/ entries are symlinks, and git records a content change under the target, never under the link.",
+      "match": [
+        "packages/method/.nomark/config/implementation-gates.json",
+        "packages/method/.nomark/lifecycles/manifests/*.yaml"
+      ],
+      "checks": [
+        "gate-registry-valid",
+        "harness-script-tests",
+        "scope-aliases"
+      ]
+    },
+    {
+      "id": "skills-and-agents",
+      "description": "Skill and agent definitions must stay reconciled with the registry projection.",
+      "match": [
+        "packages/method/nomark_v2/code/claude-harness/skills/**/SKILL.md",
+        "packages/method/nomark_v2/code/claude-harness/agents/*.md",
+        "packages/method/nomark_v2/code/claude-harness/skill-registry.json"
+      ],
+      "checks": [
+        "registry-reconciles"
+      ]
+    },
+    {
+      "id": "skill-listing",
+      "description": "The skill listing the model sees, the settings.json that sets its budget, and the library and gate that measure the fit. A SKILL.md edit can grow the listing past the window, a settings.json edit can move the ceiling, and an edit to the measurement can change the verdict, so any of them re-measures the fit.",
+      "match": [
+        "packages/method/nomark_v2/code/claude-harness/skills/**/SKILL.md",
+        "packages/method/nomark_v2/code/claude-harness/settings.json",
+        "packages/method/nomark_v2/code/scripts/lib/skill-listing.cjs",
+        "packages/method/nomark_v2/code/scripts/check-skill-listing-budget.cjs"
+      ],
+      "checks": [
+        "skill-listing-budget"
+      ]
+    },
+    {
+      "id": "workspace-code",
+      "description": "Application and package source across the pnpm workspace. Ordered: the estate-facts prebuild provisions the gitignored module panel#typecheck imports, then typecheck, then the suite.",
+      "match": [
+        "apps/**/*.ts",
+        "apps/**/*.tsx",
+        "packages/cloud/**/*.ts",
+        "packages/cloud/**/*.tsx",
+        "packages/sdk/**/*.ts",
+        "packages/protocol/**/*.ts",
+        "packages/adapters/**/*.ts",
+        "packages/secure/**/*.ts"
+      ],
+      "checks": [
+        "estate-facts-prebuild",
+        "workspace-typecheck",
+        "workspace-tests"
+      ]
+    },
+    {
+      "id": "product-scope",
+      "description": "SOLUTION.md's epic registry and Portfolio Focus Decision. The glob is the exact literal SOLUTION.md, never a wildcard: **/SOLUTION.md would drag in 15 stale forks whose ACTIVE rows have no ratification and go red on untouched data. .nomark/governance/venture-ratifications/*.json is deliberately NOT matched — the directory holds no tracked file yet, and check-registry.cjs validate rejects a dead glob because a scope matching nothing is a gate that never fires. The check reads that directory itself regardless of this glob; add the glob in the commit that files the first record.",
+      "match": [
+        "SOLUTION.md"
+      ],
+      "checks": [
+        "venture-scope"
+      ]
+    },
+    {
+      "id": "vendor-routes",
+      "description": "The cross-vendor route config and the red-team technique registry — the inputs the independent second vendor depends on.",
+      "match": [
+        "packages/method/.nomark/config/model-routes.json",
+        ".nomark/config/model-routes.template.json",
+        ".nomark/config/provider-catalog.json",
+        "packages/method/packages/router/src/route.ts",
+        "packages/method/.nomark/red-team/techniques.json"
+      ],
+      "checks": [
+        "router-build-prebuild",
+        "dream-routes-generated",
+        "vendor-routes-valid"
+      ]
+    },
+    {
+      "id": "harness-doctor-loop",
+      "description": "The harness-doctor docs-watermark binding and its spec.",
+      "match": [
+        ".nomark/harness-doctor/**"
+      ],
+      "checks": [
+        "harness-doctor-loop"
+      ]
+    },
+    {
+      "id": "cowork-scheduled-tasks",
+      "description": "The cowork scheduled-task definitions and their posture ledger. The first gate scope to reach the cowork tree; without it the task file is ungoverned.",
+      "match": [
+        "packages/method/nomark_v2/cowork/SCHEDULED-TASKS.md",
+        "packages/method/.nomark/config/scheduled-task-postures.json"
+      ],
+      "checks": [
+        "scheduled-task-posture"
+      ]
+    },
+    {
+      "id": "owner-queue",
+      "description": "The owner review queue: the ship-queue register and its schema. One scope shared by all four owner-queue controls rather than four competing scopes.",
+      "match": [
+        ".nomark/ship-queue.json",
+        ".nomark/schemas/ship-queue.schema.json"
+      ],
+      "checks": [
+        "ship-queue-schema-valid",
+        "owner-queue-measurable",
+        "owner-packet-shape",
+        "owner-queue-sla"
+      ]
+    },
+    {
+      "id": "publication-set",
+      "description": "The registered public packages and the IP-domain classification register they are held against.",
+      "match": [
+        "strategy/ip-classification-register.md",
+        "packages/protocol/**",
+        "packages/secure/**",
+        "packages/adapters/entire/**",
+        "packages/sdk/packages/sdk/**",
+        "packages/method/packages/method-init/**"
+      ],
+      "checks": [
+        "ip-classification"
+      ]
+    },
+    {
+      "id": "lifecycle-manifests",
+      "description": "The lifecycle manifests, across BOTH judged roots. Deliberately its own scope rather than an addition to gate-config: the manifests are this check's subject, and gate-config also matches implementation-gates.json, so folding it in there would turn every unrelated gate-registry edit red on a manifest defect that has nothing to do with it. The cloud entries were added 2026-09-03 with the owner-approved widening of MANIFEST_ROOTS — without them the control would judge the cloud root but no cloud-only edit would ever select it.",
+      "match": [
+        "packages/method/.nomark/lifecycles/manifests/*.yaml",
+        "packages/method/.nomark/lifecycles/schema.json",
+        "packages/cloud/.nomark/lifecycles/manifests/*.yaml",
+        "packages/cloud/.nomark/lifecycles/schema.json"
+      ],
+      "checks": [
+        "lifecycle-manifests-complete"
+      ]
+    },
+    {
+      "id": "toolsmith-policy",
+      "description": "The F-101 toolsmith minting surface: the sandbox runner (the only .py no other scope covers, F-06), the discovery and gate scripts, and the locked policy no gate-config glob reaches. Arms toolsmith-converge alone — the one standalone predicate that is a green no-op on a clean tree and reconciles every registry record's source and policy sha256 and every stage transition, so an edit to the runner or policy that would strand a registered tool is caught. The five instance-bound checks (discover-fresh, guard, sandbox, register, promote) are declared for toolsmith.yaml to name as stage criteria but are deliberately NOT armed here: they exit 2 without a TOOLSMITH_INSTANCE and arming them would be red-on-arrival for an ordinary edit, the anti-gaming failure fail-closed-evaluation.md names. The .cjs runners are also matched by governance-scripts (which arms the full script suite); this scope adds the converge reconciliation and the .py / policy coverage those globs miss.",
+      "match": [
+        "packages/method/nomark_v2/code/scripts/toolsmith-sandbox.py",
+        "packages/method/nomark_v2/code/scripts/toolsmith-discover.cjs",
+        "packages/method/nomark_v2/code/scripts/toolsmith-gate.cjs",
+        "packages/method/.nomark/config/toolsmith-policy.json"
+      ],
+      "checks": [
+        "toolsmith-converge"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+skill: plan_architecture
+architecture: |-
+  A subsystem-scoped design pass that produces one architecture specification document. It runs four
+  steps — research the existing codebase for patterns, conventions and testing approaches; design the
+  component architecture (boundaries, data flow, API contracts, error handling, security); specify the
+  concrete file structure of what to create and modify; then emit a filled architecture spec. The design
+  step is deliberately plural — two to three candidate architectures differing on at least two axes are
+  generated and the rejects are recorded with honest, specific cons alongside the winner.
+features:
+  - >-
+    Candidate architectures are mandatory rather than optional — a single candidate is admissible only
+    when a fixed SOLUTION.md spec forecloses the alternatives, and that must be stated in Key Decisions.
+  - Rejected options are preserved with specific cons, not generic ones, so a later reader can tell whether the trade-off still holds.
+  - >-
+    Output is a fixed-shape document covering components, data and error flow, API and event contracts,
+    file structure, security, testing, deployment, performance, configuration and key decisions.
+  - It sits between assessment and build in the planning chain, feeding implementation guidance to /plan-feature and /build rather than producing code itself.
+implementation:
+  - where: .claude/skills/plan_architecture/SKILL.md
+    symbol: "### 2. Design Component Architecture"
+    does: defines service boundaries, data flow, API contracts, error handling and security patterns, and requires two to three differentiated candidates
+  - where: .claude/skills/plan_architecture/SKILL.md
+    symbol: "### 3. Specify File Structure"
+    does: enumerates files to create and modify, configuration templates, and test files with their verification approach
+  - where: .claude/skills/plan_architecture/SKILL.md
+    symbol: "## Architecture Template"
+    does: the full output document skeleton the generated spec is filled into
+  - where: .claude/skills/plan_architecture/SKILL.md
+    symbol: "## Integration"
+    does: names the downstream consumers of the spec — /plan-feature for story-level file changes and /build for implementation

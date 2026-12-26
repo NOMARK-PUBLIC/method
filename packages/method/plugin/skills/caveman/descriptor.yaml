@@ -1,0 +1,32 @@
+skill: caveman
+architecture: |-
+  A persistent output filter, not a one-shot reply style. Once triggered it stays on for every
+  subsequent response until the user explicitly cancels it, stripping a fixed list of surface
+  classes — articles, filler adverbs, pleasantries, hedging, conjunctions — while leaving technical
+  terms, code blocks and quoted errors byte-identical. A carved-out exception suspends the
+  compression for a bounded set of high-risk outputs (security warnings, irreversible-action
+  confirmations, ordered multi-step sequences, re-asked questions) and resumes it afterwards.
+features:
+  - >-
+    Persistence is the design point — it declares itself active every response, with no drift back
+    to prose after many turns and no revert when the model is unsure.
+  - Compression is specified as a drop-list plus a substitution pattern rather than a vibe, so the
+    same input compresses the same way.
+  - >-
+    The auto-clarity exception is non-optional and is tied to CHARTER Article II - brevity may never
+    introduce ambiguity on a destructive operation or a completion claim.
+  - Explicitly cannot override the Verification Protocol or BLOCKED escalation; those still run in
+    full prose when needed.
+implementation:
+  - where: .claude/skills/caveman/SKILL.md
+    symbol: Persistence
+    does: defines the mode as sticky across responses and names the only two off-switches
+  - where: .claude/skills/caveman/SKILL.md
+    symbol: Rules
+    does: the drop-list, the abbreviation and arrow conventions, and what stays exact (technical terms, code, errors)
+  - where: .claude/skills/caveman/SKILL.md
+    symbol: Examples
+    does: worked compressions showing the target density for a typical technical answer
+  - where: .claude/skills/caveman/SKILL.md
+    symbol: Auto-Clarity Exception
+    does: the bounded set of outputs where compression suspends, and the governance reason it is mandatory

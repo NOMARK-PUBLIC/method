@@ -1,0 +1,40 @@
+skill: costs
+architecture: |-
+  A thin invocation wrapper over scripts/cost-report.cjs. The skill computes nothing and reads no
+  ledger: it names the command, says how to read the output, and explains why the arithmetic is not
+  the agent's to do. The script joins two append-only ledgers — .nomark/metrics/costs.jsonl (spend)
+  and .nomark/metrics/allocations.jsonl (model choice and verified outcome) — on session_id, prices
+  strictly from .nomark/config/model-allocation.json, and writes back to neither.
+features:
+  - >-
+    Strictly read-side. Both ledgers are append-only and neither the skill nor the script it invokes
+    writes to them, so reporting can never corrupt the record it reports on.
+  - >-
+    No rate is quoted in prose. An earlier revision of this skill carried "Opus $15/$75/M" inline
+    while the catalog said $5/$25 for claude-opus-5 — wrong by 3x, and unfalsifiable because nothing
+    re-derived it. Rates now have exactly one source and the script is the only reader of it.
+  - >-
+    session_cost records are cumulative, so the script keeps the last per session; summing the column
+    by hand, which is what the previous instructions asked for, double-counts every session.
+  - >-
+    Missing allocation data reports n/a rather than 0, so an unmeasured verified-outcome rate is never
+    mistaken for a measured failure.
+  - >-
+    Ambiguity is surfaced as notes that mark a figure a floor (spend missing from it) or a ceiling
+    (something may be counted twice), and the skill requires those notes to be quoted with the number.
+implementation:
+  - where: .claude/skills/costs/SKILL.md
+    symbol: Costs — spend and verified-outcome rate per model
+    does: the command to run, and the instruction not to read the ledgers or price anything by hand
+  - where: .claude/skills/costs/SKILL.md
+    symbol: Reading the output
+    does: what n/a means, that the notes are load-bearing, and that cache tokens are counted but never priced
+  - where: scripts/cost-report.cjs
+    symbol: buildReport
+    does: joins the two ledgers on session_id, dedupes cumulative snapshots, and returns the rows, totals, sources and notes the table is rendered from
+  - where: scripts/session-cost.cjs
+    symbol: latestBySession
+    does: returns the authoritative last snapshot per session, which is what makes summing the cumulative column unnecessary and wrong
+  - where: .claude/hooks/cost-tracker.cjs
+    symbol: getModelPricing
+    does: resolves a per-model rate by EXACT match on a catalog alias or model_id, returning null rather than a guessed tier

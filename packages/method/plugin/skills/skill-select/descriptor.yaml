@@ -1,0 +1,38 @@
+skill: skill-select
+architecture: |-
+  A per-project context-budget switchboard that edits one config file and touches nothing else. It reads
+  the registry catalog of every available skill and agent, reads the project's selection state, applies the
+  requested toggle, and writes the state back — so enabling capability is a config edit, never a file copy.
+  Resolution is a strict three-level cascade: an item-level override beats its category setting, which beats
+  the default of disabled for everything outside core. Core cannot be switched off. The actual installation
+  happens later and elsewhere, when the sync command reads this config to decide what to copy into and
+  remove from the project, which is why this skill can be safely re-run and diffed before anything moves.
+features:
+  - >-
+    Selection state and installed files are deliberately separated — this skill only writes config, and a
+    diff mode previews exactly what the next sync would add or remove.
+  - >-
+    Category toggles and individual overrides coexist through a fixed precedence order, so one specialist
+    skill can be enabled without turning on its whole category.
+  - >-
+    Named presets (minimal through all) collapse a whole profile into one command, with context cost stated
+    as the tradeoff for each.
+  - >-
+    Guarded against two failure modes — core is undisableable, and crossing 200 enabled items triggers a
+    context-budget warning.
+implementation:
+  - where: .claude/skills/skill-select/SKILL.md
+    symbol: How It Works
+    does: the four-step read-registry, read-config, apply, write-config loop that is the whole mechanism
+  - where: .claude/skills/skill-select/SKILL.md
+    symbol: Config Format
+    does: the project-local config schema with categories and overrides, and the override-beats-category resolution order
+  - where: .claude/skills/skill-select/SKILL.md
+    symbol: Presets
+    does: the named profiles from minimal to all, each naming the categories it enables
+  - where: .claude/skills/skill-select/SKILL.md
+    symbol: Integration with `/sync code pull`
+    does: defines what the sync command does with this config — copy enabled, remove disabled, preserve custom skills
+  - where: .claude/skill-registry.json
+    symbol: categories
+    does: the catalog this skill treats as source of truth, with per-category agent and skill counts

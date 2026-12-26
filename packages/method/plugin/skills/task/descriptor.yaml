@@ -1,0 +1,36 @@
+skill: task
+architecture: |-
+  A markdown file treated as a database. TASKS.md is parsed against a stated grammar into a four-level
+  hierarchy (Epic, Feature, Story/Bug, plus Milestones as dependency targets), overlaid with a separate
+  Dependencies section of typed edges. Status is partly stored and partly derived — READY is never written
+  to the file, it is computed each read from TODO plus all blocking predecessors DONE. Every write
+  re-validates the graph by topological sort, and a status-mapping table drives bidirectional Linear sync.
+features:
+  - >-
+    Dependency edges are typed rather than boolean — blocks is a hard gate, feeds is a soft input
+    relationship, follows is an overridable ordering hint, and only the first two enter cycle detection.
+  - >-
+    Cycle detection rejects the edit rather than repairing it; a dependency write that closes a loop is
+    reported and not written.
+  - >-
+    Execution is route-aware — a Story routed to claude-code is never executed, it is emitted as a work
+    order and parked WAITING, because this skill cannot run code.
+  - >-
+    Acceptance criteria written into the Done field must be mechanical (a runnable command, checkable path
+    or exit condition), since vague criteria score partial in the allocation rubric.
+implementation:
+  - where: .claude/skills/task/SKILL.md
+    symbol: TASKS.md Format (v2)
+    does: the grammar the file is parsed against, plus the Epic, Feature and Story/Bug metadata line formats
+  - where: .claude/skills/task/SKILL.md
+    symbol: Computing READY State
+    does: derives READY from TODO plus all blocks predecessors DONE, reading cross-system edges from Linear
+  - where: .claude/skills/task/SKILL.md
+    symbol: Cycle Detection
+    does: builds the adjacency list from blocks and feeds edges, topologically sorts, and rejects a cyclic write
+  - where: .claude/skills/task/SKILL.md
+    symbol: Story Execution
+    does: branches on Route, executing cowork stories and emitting claude-code stories as work orders
+  - where: .claude/skills/task/SKILL.md
+    symbol: Stale Chain Detection
+    does: the validate-time staleness rules for long-running, blocked and majority-stalled items

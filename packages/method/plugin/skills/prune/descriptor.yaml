@@ -1,0 +1,35 @@
+skill: prune
+architecture: |-
+  The destructive half of instinct decay. It reads the instinct index and each pending file, computes age and
+  staleness against the created and updated timestamps, and applies three graded outcomes — delete below 0.3
+  confidence, decay by 0.1 when stale past 30 days and under 0.7, delete after decay if that drops below 0.3 —
+  then decays proven instincts past 60 days and demotes them back to pending under 0.7. Every mutation writes
+  a hashed lineage entry before the file is touched, and the run ends with a rebuilt index and a report that
+  collapses to one line when invoked silently.
+features:
+  - Lineage is written before the mutation, not after, with a version hash of the file content taken while it
+    still exists, so a deletion remains auditable.
+  - Decay is graded rather than binary — pending and proven instincts have separate staleness thresholds, and
+    proven instincts are demoted rather than deleted because they earned their status.
+  - It carries a documented split from its own deterministic half — the model-free staging step now lives in
+    scripts/instinct-decay.cjs, which only writes candidates, so unattended schedules run staging and this
+    skill retains the apply.
+  - A silent mode exists for session-start and auto-clear invocation, emitting a single summary line instead
+    of the full report.
+implementation:
+  - where: .claude/skills/prune/SKILL.md
+    symbol: Expiry Check
+    does: the confidence and staleness thresholds that decide delete, decay, or leave alone
+  - where: .claude/skills/prune/SKILL.md
+    symbol: Proven Instinct Decay
+    does: the 60-day proven path and the demotion back to pending with removal from the lessons file
+  - where: .claude/skills/prune/SKILL.md
+    symbol: Rules
+    does: the hard constraints — never prune promoted instincts, never skip the lineage entry
+  - where: scripts/instinct-decay.cjs
+    symbol: evaluate
+    does: the non-destructive staging counterpart that identifies the same candidates and writes them out unapplied
+  - where: scripts/instinct-index-generator.cjs
+    symbol: stats
+    does: >-
+      the generator that reads the registry; `index.stats` holds the pending / proven / promoted counters this skill rebuilds at the end of a run

@@ -1,0 +1,29 @@
+skill: toolsmith
+architecture: |-
+  A governed capability-acquisition pass, not an agent builder. The skill orchestrates the six-stage
+  toolsmith.yaml lifecycle (discover -> draft -> guard -> sandbox -> register -> promote) through the
+  unchanged lifecycle-engine.cjs, fenced by knight's control points. Its governing claim is that a tool
+  cannot be REGISTERED unless it passed cases its author never saw, under a policy whose sha256 knight's
+  lock covers, with the verdict computed parent-side (outside the tool's reach); and cannot be PROMOTED
+  without an owner authorization manifest that authorize.cjs verify accepts. Discovery binds only to
+  verified nodes of the resource graph selected by longest-prefix match of the package the tool is for —
+  the repo it is in, not just the base — and reports "blocked on graph hygiene" rather than guessing.
+features:
+  - "Six governed stages, each with a registered check id (toolsmith-discover-fresh, -guard, -sandbox, -register, -converge, -promote) named as a lifecycle stage criterion, not model opinion."
+  - "The sandbox verdict is never the tool's word — register and converge re-derive it, and a record whose last converge verdict is not green is refused at call time and digest time."
+  - "One owner hard gate at promote (trust_gate 2.0): advance always parks, and only an owner authorization manifest verified by authorize.cjs can promote; promotion confers availability only."
+  - "Anti-collusion with substance — the tester's allocation is a distinct id at or above the smith's tier, the unseen-tests set carries a minimum case count and an invalid-input case, and re-running a deterministic check is not re-verification."
+  - "Refuses rather than widens — a tool that touched the network, read outside its bound paths, imported outside the warm set, or behaved nondeterministically is not registered; a red mint stays red."
+implementation:
+  - where: packages/method/nomark_v2/code/claude-harness/skills/toolsmith/SKILL.md
+    symbol: "## The six stages"
+    does: Names the discover->draft->guard->sandbox->register->promote stages and the registered check id each stage's exit criterion runs.
+  - where: packages/method/nomark_v2/code/claude-harness/skills/toolsmith/SKILL.md
+    symbol: "## Allocate, sandbox, converge"
+    does: States the three enforced disciplines — allocate before spawning the smith/tester, substantive anti-collusion, and a verdict re-derived rather than trusted from a stored artifact.
+  - where: packages/method/nomark_v2/code/scripts/toolsmith-gate.cjs
+    symbol: "verbConverge"
+    does: The Stop-time reconciliation predicate — reconciles every registry record's source and policy sha256, every stage transition, and every owner_approval, writing its verdict into each record.
+  - where: packages/method/.nomark/lifecycles/manifests/toolsmith.yaml
+    symbol: "trust_gate: 2.0"
+    does: The promote stage's owner hard gate in the manifest — moves the owner gate into the engine, where advance parks and cannot auto-approve.

@@ -1,0 +1,32 @@
+skill: receiving-code-review
+architecture: |-
+  A reply protocol for the window between receiving review feedback and claiming it addressed. It reframes a
+  finding as a claim about the code rather than a fact about it, then constrains every reply to exactly one of
+  three evidence-carrying moves — resolved with a citation, a scoped question that halts implementation, or a
+  decline citing code, spec or a failing probe. A five-step per-finding loop reads the whole review first,
+  verifies each claim before acting, triages defect versus improvement versus preference, checks scope against
+  the acceptance criteria, and fixes in risk order with a verification run per fix.
+features:
+  - Praise-shaped acknowledgements are banned outright, and silent compliance is explicitly not a fourth
+    option — applying an unverified suggestion is named as fake data wearing a diff.
+  - A pressure table maps each felt social pressure (seniority, looking uninformed, appearing defensive,
+    tiny-so-just-do-it) to the Article II answer, making deference the thing being guarded against.
+  - Scope is judged against SOLUTION.md and the acceptance criteria rather than against how reasonable a
+    suggestion sounds, so unrequested capability is declined and recorded.
+  - Batched verification is rejected — a batch of fixes verified once is one claim pretending to be many.
+implementation:
+  - where: .claude/skills/receiving-code-review/SKILL.md
+    symbol: The Discipline
+    does: defines the three permitted replies and the evidence each must carry
+  - where: .claude/skills/receiving-code-review/SKILL.md
+    symbol: Per-Finding Protocol
+    does: the five ordered steps from reading the whole review to fixing in risk order
+  - where: .claude/skills/receiving-code-review/SKILL.md
+    symbol: Pressure Responses
+    does: the table pairing each social pressure with what Article II requires instead
+  - where: .claude/skills/receiving-code-review/SKILL.md
+    symbol: Done Means Verified
+    does: the completion condition — every finding answered with evidence and a full verification run after the last fix
+  - where: CHARTER.md
+    symbol: Article II — Immutable Principles
+    does: the constitutional source of the no-false-completion and no-fake-data rules this protocol operationalises

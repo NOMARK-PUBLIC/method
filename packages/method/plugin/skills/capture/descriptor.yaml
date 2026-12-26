@@ -1,0 +1,33 @@
+skill: capture
+architecture: |-
+  A gated write path from session experience to a stored, typed instinct. It scans the finished
+  session for recurring patterns, filters them through a projected-relevance gate, deduplicates
+  against the existing instinct index (reinforcing a match rather than forking a near-duplicate),
+  asks the operator to confirm each survivor, and only then writes the instinct file, updates the
+  index, and appends a lineage entry. Confidence is a running number, not a judgement call — it
+  moves by a fixed delta table and the file migrates between pending and proven when it crosses a
+  threshold.
+features:
+  - >-
+    A relevance gate runs before any write — a pattern projected to apply in under 1 session in 20
+    is skipped out loud, so the store fills with recurrence rather than with session trivia.
+  - Deduplication is a first-class step rather than a cleanup pass; a matching domain plus overlapping
+    tags reinforces the existing instinct (observations up, confidence up, new evidence appended).
+  - Every write requires explicit operator confirmation, and every write appends a hash-stamped
+    lineage entry — so the instinct store has both a gatekeeper and an audit trail.
+  - A hard cap of five instincts per session forces prioritisation instead of letting a productive
+    session flood the index.
+implementation:
+  - where: .claude/skills/capture/SKILL.md
+    symbol: Process
+    does: the nine ordered steps from session scan through relevance gate, dedup, operator confirmation, file write, index update and lineage append
+  - where: .claude/skills/capture/SKILL.md
+    symbol: Confidence Scoring
+    does: the per-event delta table and the pending / proven / promotion-candidate thresholds that decide where an instinct file lives
+  - where: .claude/skills/capture/SKILL.md
+    symbol: Rules
+    does: the integrity constraints — real session evidence only, five per session, prefer reinforcement, lineage on every write
+  - where: scripts/instinct-index-generator.cjs
+    symbol: stats
+    does: >-
+      the generator that reads the instinct registry; `index.stats` is the pending / proven / promoted / dormant counter block this skill updates alongside the per-instinct entry

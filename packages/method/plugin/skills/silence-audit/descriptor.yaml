@@ -1,0 +1,37 @@
+skill: silence-audit
+architecture: |-
+  A bias audit that runs as a non-skippable gate immediately after a persona panel is built. It works
+  from two closed lookup tables rather than open-ended reflection — one naming the populations that
+  systematically dominate public internet evidence, one naming the populations that are systematically
+  absent from it — so the question "who is missing" is answered against a fixed checklist instead of
+  the agent's own imagination, which is drawn from the same skewed corpus. Each absent group is then
+  scored for material impact (HIGH/MED/LOW), assigned one of three mitigations, and rolled up into a
+  single blind-spot rating whose whole purpose is to change what downstream Features must satisfy
+  before they may be called DONE.
+features:
+  - >-
+    It does not claim to remove bias, only to name it — the output is an explicit inventory of
+    absences with impact ratings, not a corrected evidence base.
+  - >-
+    The blind-spot rating has teeth downstream: SEVERE makes every finding provisional and forces
+    real-user validation into Feature acceptance criteria before DONE.
+  - Mandatory and unskippable inside a full DISCOVER run, while also usable standalone against existing evidence.
+  - >-
+    Mitigation is a bounded three-way choice — accept and label, seek non-internet evidence, or flag
+    for fieldwork — so an absence can never be silently noted and then ignored.
+implementation:
+  - where: .claude/skills/silence-audit/SKILL.md
+    symbol: 3. Check for Systematic Under-Representation
+    does: the fixed table of typically-absent groups, each paired with the structural reason the evidence misses them
+  - where: .claude/skills/silence-audit/SKILL.md
+    symbol: 6. Assign Blind Spot Rating
+    does: rolls per-group impact up to MINOR/MODERATE/SEVERE and states the consequence each rating carries
+  - where: .claude/skills/silence-audit/SKILL.md
+    symbol: Output Format
+    does: the fixed report shape — sources present, sources missing, per-group absence with impact and mitigation, rating
+  - where: .claude/skills/empathy-engine/SKILL.md
+    symbol: "Step 4: Silence Audit (MANDATORY)"
+    does: the calling site inside DISCOVER that invokes this skill between persona construction and synthetic interviews
+  - where: SOLUTION.md
+    symbol: Who Is Missing (Silence Check)
+    does: the specification table this audit proposes updates to, carrying the blind spots into feature acceptance

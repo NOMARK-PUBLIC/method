@@ -1,0 +1,33 @@
+skill: capabilities
+architecture: |-
+  A read-only introspection view over this NOMARK instance's own capability surface. It merges three
+  configuration sources — the skill registry (per-skill contracts: triggers, inputs, outputs, produces, and a
+  code/cowork/both fit declaration), the lifecycle manifests under .nomark/lifecycles/manifests/ (stages with
+  entry/exit criteria, artifacts, skill compositions and routing), and the model-allocation config read via
+  allocate.cjs — then renders one of six views selected by argument: full summary, --fit filtered, --skill
+  contract detail, --pipelines, --routing, or --json raw merge. Missing sources render as "Not configured"
+  rather than erroring, so the command answers usefully on a partially provisioned instance.
+features:
+  - "Fit filtering is the load-bearing feature — --fit cowork/code/both answers which skills survive a harness boundary, which is what the registry's fit field exists to declare."
+  - "Reads the live lifecycle manifests rather than a static pipeline file; the archived pipeline.json / routing.json / layers.json trio is explicitly superseded and noted as moved to .nomark/archive/."
+  - "Renders a per-skill contract on demand — triggers, typed inputs and outputs, pipeline membership with consumes/produces, routing category and layer — which is the unit another skill needs to decide whether two skills compose."
+  - "Strictly read-only and degradation-tolerant — never writes a file, never errors on a missing source, and abbreviates long lists to stay scannable."
+implementation:
+  - where: packages/method/nomark_v2/code/claude-harness/skills/capabilities/SKILL.md
+    symbol: "### 1. Load Sources"
+    does: Names the three sources to read and the archived trio they replaced, with instructions to skip gracefully when one is absent.
+  - where: packages/method/nomark_v2/code/claude-harness/skills/capabilities/SKILL.md
+    symbol: "### 2. Parse Arguments"
+    does: The argument table mapping --fit, --skill, --pipelines, --routing and --json to the six rendered views.
+  - where: packages/method/nomark_v2/skill-registry.json
+    symbol: skills
+    does: The single source of truth for skill contracts — each entry carries fit, triggers, inputs, outputs and produces, with default_fit governing newly registered skills.
+  - where: .nomark/lifecycles/manifests/code.yaml
+    symbol: stages
+    does: Supplies the pipeline view — per-stage entry_criteria, exit_criteria, artifacts, skills, persona, routing and trust_gate for the DISCOVER-to-SHIP lifecycle.
+  - where: .nomark/config/model-allocation.json
+    symbol: rubric
+    does: Backs the routing view — the scoring rubric alongside models, current_models and category_overrides that allocate.cjs reads.
+  - where: packages/method/nomark_v2/code/claude-harness/skills/capabilities/SKILL.md
+    symbol: "## Rules"
+    does: Enforces read-only operation, the Not-configured fallback, that the fit filter applies to skills only, and the scannability cap.

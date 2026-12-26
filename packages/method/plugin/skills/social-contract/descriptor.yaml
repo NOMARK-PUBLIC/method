@@ -1,0 +1,39 @@
+skill: social-contract
+architecture: |-
+  The policy executor for the trust regime — the diagnostic skill finds problems, this one applies
+  consequences. It is a state machine over two files: a score that gates behaviour and a graph that records
+  why. Behaviour is classified into five severities from honest error through governance evasion, each
+  carrying a fixed delta; the score is clamped at zero and mapped into four autonomy bands that
+  progressively remove capability, ending in probation the agent cannot clear itself. Reward is symmetric
+  and deliberately unscheduled — owner commends are variable-ratio and must name the behaviour. Two
+  escalation paths run on top: three same-category minor breaches auto-escalate through recurrence edges in
+  the graph, and a promoted agent is automatically demoted on a serious breach inside its promoted domain.
+features:
+  - >-
+    The score gates today, but the Session Integrity Report is the long-term asset — behavioural signals,
+    first-attempt rates, and a narrative summary a future reputation model can reason over.
+  - >-
+    Breach classification turns on one question — was the mandated step performed — which is what separates
+    an honest error at zero cost from a negligent shortcut.
+  - >-
+    Repetition is treated as a different kind of failure from incident: recurrence edges promote a pattern
+    of minor breaches into fabrication-tier severity.
+  - >-
+    Anti-collusion rules make lead re-verification non-delegable in parallel execution, and accepting a
+    teammate's DONE claim unverified is itself a breach.
+implementation:
+  - where: .claude/skills/social-contract/SKILL.md
+    symbol: Breach Taxonomy — Classification Rules
+    does: the five severity definitions, each with the key signal that distinguishes it from the tier below
+  - where: .claude/skills/social-contract/SKILL.md
+    symbol: Trust Score Mechanics
+    does: the read-at-start, delta-on-event, clamp and write-back loop plus the delta and autonomy-band tables
+  - where: .claude/skills/social-contract/SKILL.md
+    symbol: Session Integrity Report Format
+    does: the report template whose behavioural, work-quality and decision-quality signals outlive the numeric score
+  - where: CHARTER.md
+    symbol: XI.1 — Breach Taxonomy
+    does: the constitutional source of the severities and deltas this skill enforces
+  - where: .claude/hooks/session-end-auditor.cjs
+    symbol: classifyDoneStories
+    does: the hook-side audit that checks DONE claims against evidence and feeds the mandatory session-end report

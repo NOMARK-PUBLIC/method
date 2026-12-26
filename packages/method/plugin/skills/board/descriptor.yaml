@@ -1,0 +1,31 @@
+skill: board
+architecture: |-
+  A judgment gate, not a vote. Classifies a decision by class and blast radius, seats a quorum matched to
+  that class out of the eleven CHARTER Article III seats, runs each seated seat against its own charge, and
+  then resolves by SEAT CLASS rather than by counting verdicts. Seats 4 (Authority) and 10 (Alignment) are
+  always seated regardless of class.
+features:
+  - Resolution is by seat class, not tally — an Authority REJECT halts even with ten PASSes beside it, and an
+    Ambition REJECT never blocks, only documents the higher path passed over.
+  - The quorum is matched to the decision, so a reversible in-scope call costs two seats while an irreversible
+    or novel one seats all eleven and makes the Adversary mandatory.
+  - Dropping a required seat to manufacture a pass is defined as a HALT-worthy integrity breach, which makes
+    quorum selection auditable rather than discretionary.
+  - Where the Adversary is mandatory it runs first, in an isolated session on a different model, and its
+    objections enter as Board inputs rather than as an afterthought.
+implementation:
+  - where: .claude/skills/board/SKILL.md
+    symbol: "2. Convene the Matched Quorum"
+    does: maps decision class to the seats added beyond 4 and 10, and to whether the Adversary is required
+  - where: .claude/skills/board/SKILL.md
+    symbol: "3. Run Each Seated Seat"
+    does: carries each seat's charge and its PASS / CONCERN / REJECT / N-A verdict vocabulary
+  - where: .claude/skills/board/SKILL.md
+    symbol: "5. Resolve by Seat Class — not by tally"
+    does: the verdict-pattern table that turns seat verdicts into HALT, BLOCK & HARDEN, ESCALATE or PROCEED
+  - where: .claude/skills/governance-board/SKILL.md
+    symbol: Governance Board
+    does: holds the full three-bench seat definitions this skill convenes against
+  - where: CHARTER.md
+    symbol: Article III
+    does: the constitutional source of the eleven seats; this skill is its operational form

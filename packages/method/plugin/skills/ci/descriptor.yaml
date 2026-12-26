@@ -1,0 +1,35 @@
+skill: ci
+architecture: |-
+  A detect-then-propose generator for GitHub Actions config. It reads the project's own signals —
+  package manifest scripts, SOLUTION.md features, an ADV attestation file, an existing workflow
+  directory, a deploy config — and emits a five-stage pipeline (build, test, verify, attest, ship)
+  in which every step's command comes from something it actually found. Stages with no detected
+  command are omitted rather than stubbed. Nothing reaches disk until a diff has been shown and the
+  owner has approved it.
+features:
+  - >-
+    Detect, never guess - a stage exists only because a command for it was found in the package
+    config, so the generated pipeline cannot reference a script that does not exist.
+  - The ADV attestation stage is a real gate, not decoration; it reads the attestation status and
+    fails the job on anything other than GREEN, listing the failing criteria.
+  - >-
+    Writing is an escalation boundary - an existing workflow is never silently overwritten, and
+    --dry-run never touches disk.
+  - Subcommands split inspection from generation, so current CI state can be read without any risk of
+    a write.
+implementation:
+  - where: .claude/skills/ci/SKILL.md
+    symbol: "Phase 1: Read Project Context"
+    does: the ordered list of inputs whose presence determines which stages the pipeline gets
+  - where: .claude/skills/ci/SKILL.md
+    symbol: "Phase 2: Generate Pipeline"
+    does: the five-stage workflow skeleton, including the attestation gate's jq check and exit condition
+  - where: .claude/skills/ci/SKILL.md
+    symbol: Generation Rules
+    does: the detect-don't-guess constraints and the conditions under which stages are skipped
+  - where: .claude/skills/ci/SKILL.md
+    symbol: "Phase 3: Diff & Approve"
+    does: the approval gate — diff against any existing config, three explicit options, never a silent overwrite
+  - where: .claude/skills/ci/SKILL.md
+    symbol: Status Subcommand
+    does: the read-only report of config presence, stage list, ADV gate state and deploy pack

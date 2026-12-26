@@ -1,0 +1,32 @@
+skill: plan_feature
+architecture: |-
+  A traceability-gated PRD generator. It opens on a SOLUTION.md Feature Registry lookup that can refuse the
+  whole run, then breaks the feature into ordered atomic stories (schema before infrastructure before backend
+  before frontend), and emits a machine-readable tasks/prd-{name}.json plus seeded progress.md stories. A
+  second entry path, --from-context, synthesises the same artifacts from a conversation that already contains
+  the design instead of interviewing the owner, and adds a word-budgeted prose PRD beside the JSON.
+features:
+  - Two entry paths off one skill — a structured interview path, and a --from-context synthesis path whose
+    explicit instruction is to extract rather than elicit, for use after brainstorming or a prototype.
+  - Unknowns are emitted as inline [NEEDS CLARIFICATION] markers instead of guessed values, which hands
+    resolution to /derisk and makes the downstream /analyze gate fail loudly rather than silently building.
+  - Every `files` entry is verified against the working tree or marked `(new)` under a verified parent, so a
+    PRD cannot ship conventional path guesses.
+  - The prose PRD is capped at 200 words per section with User Stories exempt, forcing decisions into prose
+    and detail into the JSON.
+implementation:
+  - where: .claude/skills/plan_feature/SKILL.md
+    symbol: 0. SOLUTION.md Gate
+    does: refuses to produce a PRD unless a matching Feature entry exists or the owner approves a proposed one
+  - where: .claude/skills/plan_feature/SKILL.md
+    symbol: 4. Generate PRD
+    does: defines the tasks/prd-{feature-name}.json shape and the no-guessing marker rule for unresolved fields
+  - where: .claude/skills/plan_feature/SKILL.md
+    symbol: Synthesis Mode (`/plan_feature <name> --from-context`)
+    does: the extract-don't-interview path, its module-sketch checkpoint, and the prose PRD template
+  - where: SOLUTION.md
+    symbol: Part IV — Feature Registry
+    does: the registry the gate reads for the acceptance criteria and constraints a PRD must inherit
+  - where: scripts/analyze-consistency.cjs
+    symbol: MARKER_RE
+    does: the downstream gate that counts unresolved clarification markers and raises them as CRITICAL

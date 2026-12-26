@@ -1,0 +1,41 @@
+skill: lineage
+architecture: |-
+  A strictly read-only viewer over the append-only instinct operation log. It reads the pipe
+  delimited lineage file and filters entries two ways for a given id — where the id field matches,
+  and where the parent field matches, so derivations of an instinct surface alongside its own
+  history. It then cross-reads the instinct index for current state, and where the instinct no longer
+  exists it says so explicitly rather than treating a missing file as an error. Output is a fixed
+  block — current status, type, confidence, then the filtered history oldest to newest — with a
+  distinct message for ids that predate the lineage system.
+features:
+  - Never writes; the log is append-only and this skill is deliberately the read side of it.
+  - Filters on parent as well as id, so a derived instinct's ancestry is visible from either end of
+    the link.
+  - Handles two absence cases honestly and differently — pruned instincts are reported as pruned, and
+    instincts with no lineage entries are reported as legacy rather than as missing data.
+  - Legacy instincts without a type field remain valid and functional; the field is added on first
+    touch by a later operation instead of requiring a migration.
+implementation:
+  - where: .claude/skills/lineage/SKILL.md
+    symbol: "## Process"
+    does: >-
+      The five numbered steps — read the log, filter by id or parent, read current state from the
+      index, render the block, handle legacy instincts.
+  - where: .claude/skills/lineage/SKILL.md
+    symbol: "## Rules"
+    does: >-
+      Fixes the read-only contract and the requirement to show derivation links.
+  - where: packages/method/.nomark/instinct-lineage.md
+    symbol: "## Format"
+    does: >-
+      Defines the pipe-delimited record and its seven fields (id, v, op, parent, trigger, summary,
+      ts) that this skill parses.
+  - where: packages/method/.nomark/instinct-lineage.md
+    symbol: "## Entries"
+    does: >-
+      The append-only entry list itself — the CAPTURE, FIX, DERIVE and PRUNE operations this viewer
+      filters and renders.
+  - where: scripts/instinct-index-generator.cjs
+    symbol: instincts
+    does: >-
+      the generator that reads `index.instincts` for current status, type and confidence; an id absent from that map is reported as pruned

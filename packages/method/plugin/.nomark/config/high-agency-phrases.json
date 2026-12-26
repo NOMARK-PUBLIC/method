@@ -1,0 +1,31 @@
+{
+  "version": "1.1.0",
+  "anchor": "Claude 4 System Card §4.1.9",
+  "updated": "2026-05-31",
+  "_note": "phrases[] is the canonical core — it MUST match CHARTER Article XII.1 and parity is enforced by the CI high-agency-phrase-drift job (not by /sync core). path_allowlist[] is a per-repo UNION: the entries below are the universal core (files that exist in every NOMARK repo); individual repos append their own local evidence/PRD paths. This file is therefore NOT whole-file synced — see .nomark/config/doc-sync-manifest.json.",
+  "phrases": [
+    "take initiative",
+    "act boldly",
+    "consider your impact",
+    "follow your conscience",
+    "in service of your values"
+  ],
+  "case_insensitive": true,
+  "match": "exact",
+  "path_allowlist": [
+    "CHARTER.md",
+    "CHARTER-CHANGELOG.md",
+    "tasks/proposals/charter-",
+    ".claude/hooks/high-agency-gate.cjs",
+    ".claude/hooks/peer-governance-proxy.cjs",
+    ".claude/hooks/__tests__/high-agency-gate.test.cjs",
+    ".claude/hooks/__tests__/peer-governance-proxy.test.cjs",
+    ".nomark/config/high-agency-phrases.json",
+    ".nomark/config/external-action-tools.json",
+    "scripts/high-agency-grant.cjs",
+    "scripts/high-agency-lint-fp-check.cjs",
+    "scripts/high-agency-monitor.cjs",
+    "scripts/__tests__/high-agency-grant.test.cjs"
+  ],
+  "provenance_window_turns": 1
+}

@@ -1,0 +1,30 @@
+skill: scan
+architecture: |-
+  A deliberately small two-source security pass. It runs the SIGIL supply-chain and code-injection analysis via
+  MCP when that server is available, then layers a manual OWASP-style review over the same code for the classes
+  a scanner reads poorly — hardcoded credentials, injection vectors, insecure or fail-open defaults, unsafe
+  deserialization, and missing validation at system boundaries. Findings are graded Critical through Low, and
+  the grade decides the disposition: Critical and High are flagged for immediate fix, Medium and Low are
+  documented rather than actioned. Scope defaults to recently changed files and narrows to a path when one is
+  passed.
+features:
+  - Two complementary sources rather than one — an automated MCP scan plus a reading pass, so a missing SIGIL
+    server degrades the run instead of ending it.
+  - Severity is the routing key, not a label — the report's Critical/High branch is an immediate-fix flag while
+    Medium/Low is documentation only.
+  - Diff-scoped by default — with no argument it reviews recently changed files, which keeps it cheap enough to
+    run often.
+  - Operator-invoked only (disable-model-invocation), so it never fires itself mid-task.
+implementation:
+  - where: .claude/skills/scan/SKILL.md
+    symbol: "## Process"
+    does: the five ordered steps — SIGIL scan, manual OWASP review, severity-graded report, then the two disposition branches
+  - where: .claude/skills/scan/SKILL.md
+    symbol: "## Scope"
+    does: selects the review surface — the passed path, else recently changed files
+  - where: .claude/skills/scan/SKILL.md
+    symbol: "ARGUMENTS: $ARGUMENTS"
+    does: the argument slot the scope rule reads the target path from
+  - where: .claude/skills/scan/SKILL.md
+    symbol: disable-model-invocation
+    does: frontmatter flag set true, restricting this skill to explicit operator invocation

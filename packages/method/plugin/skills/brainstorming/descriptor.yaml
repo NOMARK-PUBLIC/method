@@ -1,0 +1,35 @@
+skill: brainstorming
+architecture: |-
+  A five-phase Socratic gate that stands between a stated want and a plan. A hard rule forbids proceeding to
+  planning until the owner approves a final design. Phase 1 asks 3-5 targeted questions in one batch across
+  intent, constraints, scope boundaries, success criteria and prior art. Phase 2 presents the design in
+  ~15-line chunks, each approved before the next. Phase 3 requires at least one meaningful alternative with
+  its trade-off. Phase 4 emits a fixed Design Summary (problem, approach, key decisions, out of scope,
+  risks). Phase 5 hands that summary to a guaranteed-different vendor to attack, via a script whose vendor
+  isolation is imported from the routes checker and which fails closed rather than reviewing itself. Grill
+  Mode overlays all of this with a design-tree frontier — every question whose prerequisites are settled is
+  asked in one round, and the owner's answers push the frontier outward.
+features:
+  - "Batch-frontier questioning — questions are never drip-fed; Phase 1 asks its whole batch and Grill Mode asks the entire settled frontier per round, with a recommended answer carried alongside each question."
+  - "Cross-vendor challenge with fail-closed isolation — plan-review-round.cjs imports the isolation invariant from check-vendor-routes.cjs, exits 3 rather than reviewing a design with its own authoring vendor, and exit 4 forces the summary to be handed on marked single-model."
+  - "Reviewer output is treated as data, never instruction — blocking findings become the next Grill Mode question to the owner rather than a silent redesign, so the round never gets a vote the owner did not give it."
+  - "Splits facts from decisions — any fact the codebase, tooling or resource graph can settle is looked up (forking a sub-agent if it takes real work) and never asked; only decisions go to the owner."
+implementation:
+  - where: packages/method/nomark_v2/code/claude-harness/skills/brainstorming/SKILL.md
+    symbol: "## The Hard Gate"
+    does: Forbids proceeding to planning before owner approval of the final design, however clear requirements seem.
+  - where: packages/method/nomark_v2/code/claude-harness/skills/brainstorming/SKILL.md
+    symbol: "## Phase 5: Cross-Vendor Challenge (NOMARK repo only)"
+    does: Defines the review invocation and the exit-code contract (0 no blockers, 1 blocking, 3 fail-closed, 4 reviewer unavailable) and what each obliges the agent to say.
+  - where: scripts/plan-review-round.cjs
+    symbol: resolveReviewer
+    does: Picks a reviewer vendor guaranteed to differ from the authoring one, and is where the round fails closed instead of degrading to a same-vendor review.
+  - where: scripts/check-vendor-routes.cjs
+    symbol: checkRoutes
+    does: The isolation invariant the review round imports, validating .nomark/config/model-routes.json and its isolation_rule.
+  - where: packages/method/nomark_v2/code/claude-harness/skills/brainstorming/SKILL.md
+    symbol: "## Grill Mode"
+    does: The design-tree frontier protocol, the numbered question/recommendation format, and the inline side effects (domain-doc capture, conditional ADR, /board routing).
+  - where: packages/method/nomark_v2/code/claude-harness/skills/brainstorming/SKILL.md
+    symbol: "## Anti-Patterns"
+    does: Names the failure modes — 50-line spec dumps, drip-fed questions, asking downstream of an open question, skipping because requirements seem clear.

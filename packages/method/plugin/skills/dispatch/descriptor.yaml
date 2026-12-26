@@ -1,0 +1,27 @@
+skill: dispatch
+architecture: |-
+  A routing layer that decides WHO executes a task before any execution starts: the current session directly,
+  a forked subagent, an Agent Team, or another repository via a portfolio brief. It classifies the work and
+  allocates a model in one step, assesses complexity, picks the route, and only then executes — so executor
+  choice is a recorded decision rather than a habit.
+features:
+  - Classification and model allocation happen together, so no route is taken without a pinned model and
+    effort behind it.
+  - External actions are routed through the CHARTER Article XII pathway, which means an unauthorised side
+    effect queues rather than silently executing.
+  - Route decisions are logged, making it possible to ask later why a task went wide instead of direct.
+  - It reads the lifecycle manifests rather than hardcoding stage knowledge, so routing follows the
+    lifecycle definition instead of drifting from it.
+implementation:
+  - where: .claude/skills/dispatch/SKILL.md
+    symbol: "Step 1: Classify + Allocate (F-065)"
+    does: couples task classification to model allocation so neither happens without the other
+  - where: .claude/skills/dispatch/SKILL.md
+    symbol: "Step 3: Route"
+    does: the decision table mapping complexity to direct, subagent, Agent Team or cross-repo execution
+  - where: .claude/skills/dispatch/SKILL.md
+    symbol: CHARTER Article XII — `--high-agency` pathway
+    does: the grant check that gates external actions taken by a dispatched executor
+  - where: scripts/allocate.cjs
+    symbol: resolveRoute
+    does: supplies the model and effort that Step 1 pins to the route

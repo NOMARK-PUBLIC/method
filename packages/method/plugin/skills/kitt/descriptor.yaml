@@ -1,0 +1,48 @@
+skill: kitt
+architecture: |-
+  A seven-phase SDLC spine that orchestrates and never builds. Preconditions fire first (model
+  floor-check, clean tree, optional Article XII grant validation, run init, scale plan, lifecycle
+  start), then each phase runs the same loop — consult scale.json, delegate the stage to an
+  allocate-scored worker, verify exit criteria on disk, append a phase_transition ledger record,
+  emit a non-blocking checkpoint brief, auto-advance. Decisions that would block on the owner are
+  settled by a tiered proxy stack (governance-board, then an adversary counter-model, then
+  empathy-engine/MEE priors), each verdict ledgered with a calibrated confidence. Ship is the only
+  hard stop; budget overrun, an S2+ trust breach, retry exhaustion or context pressure park or relay
+  the run instead of blocking it.
+features:
+  - Scale-adaptive routing (levels 0-4) decides which of the seven phases run at all, and every
+    skipped phase must be written to the ledger as a skip record — escalation is one-way, lowering
+    a level takes an owner instruction.
+  - Just-in-time story context packs are built at dispatch and digest-verified immediately before
+    each worker spawn, so no worker is briefed on a repo state that upstream stories have moved past.
+  - The proxy stack resolves owner gates autonomously but never authority — Article XII external
+    actions queue without a real grant, and defaulted or below-floor verdicts surface as their own
+    review section in the ship brief.
+  - Course correction is bounded to one record per phase; a second divergence in the same phase is
+    the loop CHARTER says to escalate, not another correction.
+implementation:
+  - where: scripts/kitt-run.cjs
+    symbol: floorCheck
+    does: >-
+      Refuses to start below the Fable model class by reading the tier catalog at
+      .nomark/config/model-allocation.json rather than guessing a model id.
+  - where: scripts/kitt-run.cjs
+    symbol: validateLedgerRecord
+    does: >-
+      Validates every ledger append by record type and, via countCorrections, rejects a second
+      course_correction in the same phase.
+  - where: scripts/kitt-scale.cjs
+    symbol: skipRecords
+    does: >-
+      Turns the planned level into one auditable skip record per dropped phase, so a narrowed run
+      is a readable decision rather than a silent shortcut.
+  - where: scripts/kitt-story-context.cjs
+    symbol: verifyPack
+    does: >-
+      Recomputes HEAD and the per-path digests of a built pack and exits non-zero when it is stale,
+      which is the check that must pass before a story worker is dispatched.
+  - where: .nomark/lifecycles/manifests/kitt.yaml
+    symbol: stages
+    does: >-
+      Declares the seven stages with their entry/exit artifact criteria, trust_gate, bound skills and
+      routing — the same exit criteria the skill verifies on disk at each transition.

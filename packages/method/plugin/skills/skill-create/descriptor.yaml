@@ -1,0 +1,39 @@
+skill: skill-create
+architecture: |-
+  Two modes behind one entry point, split by whether evidence already exists. Bootstrap mode mines git
+  history — it scans commits for six pattern types (commit conventions, file co-changes, workflow
+  sequences, architecture conventions, testing patterns, repeatedly-fixed files), clusters them into
+  domains, then routes each cluster by observation count: fewer than three becomes a low-confidence
+  pending instinct, three or more becomes a skill proposal. Author mode covers the opposite case, where
+  the owner already knows the capability and there is nothing to mine, and walks gather-requirements to
+  draft to owner review. Both modes stop at a proposal — nothing is created until the owner picks, because
+  humans decide which skills exist.
+features:
+  - >-
+    Evidence threshold is mechanical, not judged — observation count alone decides instinct versus skill,
+    and a skill is never created on fewer than three supporting observations.
+  - >-
+    Git-derived instincts enter deliberately weak, at 0.3 confidence per observation and capped at 0.6, so
+    mined patterns cannot reach proven status without human confirmation.
+  - >-
+    It treats the description as the load-bearing field, since that string is all the agent sees when
+    deciding whether to load the skill among hundreds of siblings.
+  - >-
+    Creation writes through to the registry as well as the skill directory, with the owner asked whether
+    the new skill fits code, cowork, or both.
+implementation:
+  - where: .claude/skills/skill-create/SKILL.md
+    symbol: 1. Analyze Git History
+    does: the pattern-type table and detection methods applied over the commit log at a configurable depth
+  - where: .claude/skills/skill-create/SKILL.md
+    symbol: 3. Propose Instincts or Skills
+    does: the observation-count split between pending instinct and skill, and the proposal format shown to the owner
+  - where: .claude/skills/skill-create/SKILL.md
+    symbol: The description is load-bearing
+    does: the rules for writing a retrievable description, with worked good and bad examples
+  - where: .claude/skills/skill-create/SKILL.md
+    symbol: Review checklist
+    does: the pre-ship checks for an authored skill, including required NOMARK frontmatter keys
+  - where: packages/method/nomark_v2/skill-registry.json
+    symbol: default_fit
+    does: the registry field new skills auto-register under, which the owner may widen to serve Cowork as well

@@ -1,0 +1,49 @@
+skill: improve
+architecture: |-
+  A six-step, operator-gated repair loop for a single instinct. It gates on at least five sessions of
+  instinct-health data, selects the worst performer by ascending outcome rate (or takes an explicit id),
+  assembles an evidence package from the instinct file, its recent observations and its lineage, then types the
+  remedy as exactly one of FIX, PRUNE or DERIVE using threshold rules over outcome rate crossed with applied
+  rate. The suggestion is presented for a yes / no / alternative decision, execution is delegated to the
+  matching typed command only on approval, and every iteration — accepted or refused — is appended to an
+  append-only improvement log.
+features:
+  - >-
+    Explicit maintenance mode measures contract-header gaps, proposes one bounded file under a one-open-PR cap, and verifies before/after digests without issuing authority or promoting feedback.
+  - >-
+    Zero autonomous behaviour by construction. The operator is the loop; the skill may suggest and log but may
+    never execute FIX, PRUNE or DERIVE on its own.
+  - >-
+    The remedy is typed, not free-form — three actions with distinct numeric entry conditions, so valid pattern
+    with a wrong trigger, dead weight, and over-broad-needs-specialising get different treatment.
+  - >-
+    Outcome-first. Every suggestion must trace to outcome-rate data, and low confidence alone is explicitly
+    rejected as grounds since confidence is only a component metric.
+  - >-
+    Rejections are logged as carefully as approvals, on the stated grounds that the pattern of what the operator
+    refuses is as valuable as what they accept.
+  - >-
+    One suggestion per invocation, and no action at all below five sessions of data, so the loop cannot churn on
+    thin evidence.
+implementation:
+  - where: scripts/bounded-improvement.cjs
+    symbol: "function plan"
+    does: selects one measured target, refuses existing WIP, and binds review to the original source inventory
+  - where: .claude/skills/improve/SKILL.md
+    symbol: "### Step 1: Identify Target"
+    does: filters to instincts with at least five sessions and sorts ascending by outcome rate to pick the worst performer
+  - where: .claude/skills/improve/SKILL.md
+    symbol: "### Step 3: Suggest Action"
+    does: the threshold rules mapping outcome rate and applied rate onto exactly one of FIX, PRUNE or DERIVE
+  - where: .claude/skills/improve/SKILL.md
+    symbol: "### Step 4: Present to Operator"
+    does: renders the evidence package and lineage and blocks on an explicit approve, reject or alternative response
+  - where: .claude/skills/improve/SKILL.md
+    symbol: "### Step 6: Log"
+    does: appends the dated decision record, creating the append-only improvement log with its header if absent
+  - where: .claude/skills/improve/SKILL.md
+    symbol: "## Rules"
+    does: states zero-autonomy, outcome-first, handoff-first compliance and the insufficient-data stop
+  - where: .claude/hooks/observe-session-end.cjs
+    symbol: "## instinct-health"
+    does: writes the metrics section, in `.nomark/sessions/projection.md`, whose five-session minimum is this skill's precondition

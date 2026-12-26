@@ -1,0 +1,47 @@
+skill: fork
+architecture: |-
+  An interrupt-deferral mechanism backed by a small CLI. Work noticed mid-session is written out as
+  two sibling files under `.nomark/briefs/` — a JSON record carrying id, slug, project, spec path,
+  status and a `resurface_at` timestamp, and a markdown spec written for a cold session with no
+  memory of this one. The four-section spec contract is enforced in code, not by discipline — a
+  supplied spec file is rejected outright if any of the four required headings is missing, and when
+  none is supplied a TODO template is written to be filled immediately. Lifecycle afterwards is
+  record-only — snooze pushes `resurface_at` forward, archive flips status — and both go through a
+  mutator that rewrites the JSON alone, so a status change can never disturb the spec body. Open
+  forks past their resurface time are surfaced again by the session-start injector until archived.
+features:
+  - The parking must cost the current task nothing — starting the forked work in the session that
+    created it, even a one-line fix, is the failure mode the skill exists to prevent.
+  - The spec is written for a reader with zero context, and its four sections are validated by regex
+    before a supplied file is accepted, so an unusable fork cannot be created silently.
+  - Forks survive clears, sessions and machines because the briefs directory is not git-ignored — it
+    is created on first use rather than shipped empty.
+  - Status changes never touch prose — snooze and archive mutate only the JSON record, so the spec a
+    cold session reads is exactly what was written.
+implementation:
+  - where: scripts/fork.cjs
+    symbol: createFork
+    does: >-
+      Builds the record (id, slug, project, spec_path, status open, created, resurface_at) and writes
+      the paired JSON and markdown atomically, returning `templated` so the caller knows whether a
+      TODO spec still needs filling.
+  - where: scripts/fork.cjs
+    symbol: SPEC_SECTIONS
+    does: >-
+      The four required headings — What this is, Why it was deferred, Where the work starts,
+      Acceptance — checked by `missingSections` so a spec file lacking any of them is refused.
+  - where: scripts/fork.cjs
+    symbol: snoozeFork
+    does: >-
+      Validates a positive day count and pushes `resurface_at` forward through `updateFork`, which
+      rewrites the JSON record only and never the spec body.
+  - where: scripts/fork.cjs
+    symbol: listForks
+    does: >-
+      Scans the briefs directory for fork-*.json, parses each, sorts by creation time, and returns
+      malformed records separately rather than dropping them.
+  - where: .claude/skills/fork/SKILL.md
+    symbol: "## The Discipline"
+    does: >-
+      The three behavioural rules the CLI cannot enforce — park rather than work, write for a cold
+      session, and expect resurfacing every session until archived.

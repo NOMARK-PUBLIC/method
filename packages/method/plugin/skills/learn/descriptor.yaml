@@ -1,0 +1,35 @@
+skill: learn
+architecture: |-
+  A deliberately empty backward-compatibility shim. It owns no process of its own; it instructs the
+  agent to locate the capture command definition and execute that process verbatim with all
+  arguments passed straight through via $ARGUMENTS. Instinct creation moved to typed operations with
+  lineage tracking under /capture, and this file exists only so the older /learn invocation keeps
+  resolving to the same behaviour instead of drifting into a second, divergent implementation.
+features:
+  - Pure alias with zero duplicated logic — the process lives in exactly one place, which is what
+    stops the two entry points from diverging as capture evolves.
+  - Arguments are forwarded untouched, so every /capture subcommand and flag remains reachable
+    through the legacy name.
+  - Its own file records that the redirection target is a command definition path; the current
+    canonical process lives in the capture skill, so the pointer is worth reading before trusting.
+implementation:
+  - where: .claude/skills/learn/SKILL.md
+    symbol: "## Process"
+    does: >-
+      The whole body of the skill — read the capture definition, execute that process, pass
+      $ARGUMENTS through.
+  - where: .claude/skills/capture/SKILL.md
+    symbol: "## Process"
+    does: >-
+      The actual instinct-creation procedure this alias delegates to, producing a typed instinct with
+      lineage tracking.
+  - where: .claude/skills/capture/SKILL.md
+    symbol: "## Confidence Scoring"
+    does: >-
+      Sets the starting confidence a newly captured instinct receives, which is the value
+      /learn-confirm and /learn-reject later move.
+  - where: .claude/skills/capture/SKILL.md
+    symbol: "# Capture — Type-Aware Instinct Creation"
+    does: >-
+      States outright that capture replaces /learn and that learn is now an alias, confirming this
+      descriptor's claim from the other side.

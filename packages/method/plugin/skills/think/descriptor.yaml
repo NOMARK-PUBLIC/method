@@ -1,0 +1,34 @@
+skill: think
+architecture: |-
+  A seven-step first-principles reduction that begins by looking backwards. Step 0 greps the architecture
+  decision log and the dated memory entries for prior rulings on the topic and surfaces them, so settled
+  decisions are re-opened only if a constraint actually changed. Only then does it define the problem,
+  enumerate assumptions, sort each into fundamental or convention, rebuild from the fundamentals alone,
+  force two to three genuinely divergent rebuild candidates, validate against the original problem, and
+  optionally propose an Epic or Feature for owner approval.
+features:
+  - >-
+    The prior-decisions check runs before any fresh reasoning, which converts the analysis from a one-off
+    into something that compounds across sessions instead of re-litigating.
+  - >-
+    Alternatives are forced to differ on at least two axes (data model, runtime, dependency, ownership
+    boundary, buy-versus-build), so the rebuild is a real comparison rather than one idea plus strawmen.
+  - >-
+    Each candidate must carry two to four honest, specific cons, and convergence is only allowed after
+    those cons are on the table — with consequential picks routed onward to adversarial or Board review.
+  - >-
+    Registry writes are owner-gated; a surfaced new capability is proposed as an Epic/Feature block for
+    approval and never appended to SOLUTION.md unilaterally.
+implementation:
+  - where: .claude/skills/think/SKILL.md
+    symbol: Process
+    does: the numbered reduction from prior-decisions check through define, surface, question, rebuild and validate
+  - where: .claude/skills/think/SKILL.md
+    symbol: First Principles Analysis
+    does: names the trigger phrases the skill activates on and the before-solving-understand stance
+  - where: .claude/skills/think/SKILL.md
+    symbol: "7. Feature Proposal (if applicable)"
+    does: the SOLUTION.md check, the owner-approval prompt template, and the handoff to PRD generation
+  - where: SOLUTION.md
+    symbol: Architecture Decisions Log
+    does: the decision record this skill greps in step 0 before reasoning from scratch

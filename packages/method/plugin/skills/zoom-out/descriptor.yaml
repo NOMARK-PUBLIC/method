@@ -1,0 +1,28 @@
+skill: zoom-out
+architecture: |-
+  A deliberately minimal, single-instruction reorientation skill — no phases, no templates, no scripts. It
+  is a one-paragraph directive that flips the reading altitude when an area of code is unfamiliar: instead of
+  descending into a file, go up a layer of abstraction and produce a map of the relevant modules and their
+  callers. The one mechanism that keeps the map honest is a vocabulary constraint — the map must be named in
+  the project's domain glossary terms, drawn from .nomark/resources.json and the project's domain docs, so it
+  names real verified entities rather than guessed ones. It is user-invocable only (model invocation is
+  disabled) and it explicitly hands off architecture judgment on what the map reveals to /board rather than
+  ruling on it.
+features:
+  - Terse by design — the whole skill is one directive, which is what makes it cheap to invoke at the moment of unfamiliarity rather than a process to commit to.
+  - Vocabulary is anchored to the verified resource graph and domain docs, so the map cannot quietly invent module or entity names.
+  - Deliberately scoped to mapping, not judging — evaluating what the map reveals is routed to the Governance Board.
+  - Model invocation is disabled, so it fires only when a human actually says they do not know the area.
+implementation:
+  - where: .claude/skills/zoom-out/SKILL.md
+    symbol: "# Zoom Out — Higher-Level Code Map"
+    does: The entire skill body — the instruction to go up a layer, map relevant modules and callers, source vocabulary from the resource graph and domain docs, and pair with /board for judgment.
+  - where: .claude/skills/zoom-out/SKILL.md
+    symbol: disable-model-invocation
+    does: The frontmatter key set to true, making this a user-invoked-only skill alongside user-invocable true.
+  - where: .nomark/resources.json
+    symbol: package_graphs
+    does: The verified resource graph the map draws its entity vocabulary from, pointing at the per-package canonical graphs for full detail.
+  - where: .claude/skills/board/SKILL.md
+    symbol: "## Process"
+    does: The Governance Board evaluation this skill defers to when the map surfaces an architecture judgment call.

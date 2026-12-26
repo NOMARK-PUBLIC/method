@@ -1,0 +1,38 @@
+skill: slack-notify
+architecture: |-
+  A notification surface built around one filter — if a message does not map to an action verb, it is not
+  sent. Every card is emitted in a fixed four-part shape (verb, object, one arrow line naming the specific
+  action, a metadata line of estimate, project and issue ref), rendered as Block Kit and posted through the
+  Slack MCP. A closed verb taxonomy drives both urgency colour and whether triage buttons are attached at
+  all — red and yellow verbs get Done/Delegate/Schedule buttons, green SHIP cards are awareness-only and
+  carry none. Channel IDs are resolved from a routing config with a fallback channel rather than written
+  inline, and an explicit exclusion list keeps low-signal events in files and digests where they belong.
+features:
+  - >-
+    A stated exclusion list is as load-bearing as the taxonomy — drift scores, instinct captures, cost
+    updates, and S0-S1 trust events are never real-time cards.
+  - >-
+    Verb determines interaction, not just wording: only actionable cards carry triage buttons, so a green
+    card cannot be mistaken for something needing a response.
+  - >-
+    Mobile constraints are hard formatting rules — one screen without scrolling, no tables, one emoji, bold
+    reserved for the verb.
+  - >-
+    Claude sessions and the n8n automations deliberately share the same verb taxonomy, card format, and
+    routing config, so a human sees one notification language regardless of origin.
+implementation:
+  - where: .claude/skills/slack-notify/SKILL.md
+    symbol: Verb Taxonomy
+    does: the ten-verb table binding each verb to an urgency colour and the situations that justify it
+  - where: .claude/skills/slack-notify/SKILL.md
+    symbol: Action Card Format
+    does: the card structure, the Block Kit payload with the three triage buttons, and the card ID convention
+  - where: .claude/skills/slack-notify/SKILL.md
+    symbol: What Does NOT Get Sent
+    does: the exclusion list that keeps routine telemetry out of real-time notifications
+  - where: packages/method/.nomark/n8n/config/action-cards.json
+    symbol: verbs
+    does: the canonical verb taxonomy shared by this skill and the n8n workflows
+  - where: packages/method/.nomark/n8n/config/channel-routing.json
+    symbol: interim_channel
+    does: the fallback channel used whenever a lifecycle route has no channel ID populated yet

@@ -1,0 +1,40 @@
+skill: learn-confirm
+architecture: |-
+  The positive half of the instinct feedback loop. Given an instinct id it resolves the file from
+  either the pending or the proven tree, fails loudly with a list of available ids when it cannot,
+  echoes the pattern back for confirmation, then applies a fixed +0.3 confidence delta capped at 1.0,
+  increments the observation count, stamps the update time and appends a dated evidence line
+  recording the before and after confidence. Crossing a threshold triggers a state change rather than
+  just a number change — 0.7 promotes the file from pending to proven, rewrites the index and appends
+  to the lessons file, while 0.9 reports the instinct as a promotion candidate.
+features:
+  - Confidence is moved by a fixed, auditable delta rather than a judgment call, and every move
+    leaves a dated evidence line so the score's history is readable from the instinct file itself.
+  - Promotion is a file move plus an index rewrite plus a lessons append — the instinct changes where
+    it lives, not merely what it scores, which is what gets it loaded at session start.
+  - Threshold crossings are announced (promoted to proven, or eligible for /evolve) so the owner sees
+    lifecycle transitions instead of silent state.
+implementation:
+  - where: .claude/skills/learn-confirm/SKILL.md
+    symbol: "## Process"
+    does: >-
+      The ten numbered steps — resolve, display, apply +0.3, append evidence, handle the 0.7 and 0.9
+      thresholds, update the index.
+  - where: .claude/skills/capture/SKILL.md
+    symbol: "## Confidence Scoring"
+    does: >-
+      The shared delta table and threshold bands this skill's +0.3 and its promote-at-0.7 rule come
+      from, single-sourced across the instinct commands.
+  - where: scripts/instinct-index-generator.cjs
+    symbol: stats
+    does: >-
+      the generator that reads the registry; `index.stats` holds the pending / proven / promoted / dormant counters this skill rewrites when an instinct changes status
+  - where: tasks/lessons.md
+    symbol: "# Lessons"
+    does: >-
+      The correction-rule file a promoted instinct is appended to so it survives into future sessions.
+  - where: .claude/skills/learn-reject/SKILL.md
+    symbol: "# Learn Reject — Mark an Instinct as Wrong"
+    does: >-
+      The mirrored negative operation, whose -0.4 demotion path is the exact inverse of this skill's
+      promotion path.

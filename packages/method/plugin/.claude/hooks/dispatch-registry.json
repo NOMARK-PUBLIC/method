@@ -1,0 +1,89 @@
+{
+  "_comment": "Hooks converted to the dispatch run(input, env) contract (STORY-007). hook-dispatch.cjs runs every hook listed here for an event in ONE node process instead of one spawn each. A hook only belongs here once it (a) exports run + HOOK_EVENTS and (b) guards its CLI path behind require.main===module so requiring it has no side effects. Hooks NOT listed stay individually wired in settings.json, unchanged. Flipping settings.json to route a listed hook through the dispatcher is the separate, sign-off-gated STORY-007b — done for PreToolUse (STORY-007), Stop (STORY-007b), SessionStart + full PostToolUse (STORY-007c), and — with the dispatcher now async-aware — receipt-emit.cjs plus knight-hook.cjs, the node port of the python knight shim (STORY-007d, 2026-08-07). Each listed event runs its hooks in one dispatcher spawn. Deliberately NOT dispatched, kept standalone in settings.json: memory-session-start.sh + memory-session-end.sh (shell — not require()able), session-ingest.cjs (network-bound 8s fetch) and session-end-auditor.cjs (LLM judge call — both would serialize network waits into the shared chain), and knight-hook.cjs's Stop/SubagentStop entries (the exit gate needs its own 120s timeout; the dispatcher Stop budget is 60s).",
+  "_protected_comment": "F-071: governance-tier hooks the dispatcher will NOT let NOMARK_DISABLED_HOOKS silence without an active owner-signed grant scoped hook-disable:<id> (via scripts/high-agency-grant.cjs). Named by filename, matched by id (basename minus .cjs). Absent a grant the hook RUNS anyway; either path appends to .nomark/audit/hook-overrides.jsonl. F-096 seals the same hooks against NOMARK_HOOK_PROFILE=minimal self-silencing: without a grant scoped hook-profile:<id> the dispatcher strips the profile var for that hook so it runs at standard, audited as profile-minimal-ignored/granted in the same ledger.",
+  "protected": [
+    "governance-capture.cjs",
+    "allocation-guard.cjs",
+    "peer-governance-proxy.cjs",
+    "test-integrity.cjs",
+    "shared-state-lock.cjs",
+    "pre-edit-scope-integrity.cjs",
+    "commit-attribution-guard.cjs",
+    "method-evolution-guard.cjs",
+    "pre-edit-config-protection.cjs",
+    "high-agency-gate.cjs",
+    "trust-dispatch-gate.cjs",
+    "secure-dispatch.cjs",
+    "route-egress-guard.cjs"
+  ],
+  "_profile_minimal_comment": "The subset of `protected` whose source actually self-silences under NOMARK_HOOK_PROFILE=minimal. Only these earn a hook-profile:<id> grant check and an audit line — the others ignore the profile, so a seal record for them would assert a silencing attempt that could not happen (and, per tool call, flood the tracked ledger). The dispatcher still strips the profile var for every protected hook as defense in depth. A consistency test in hook-dispatch-protected.test.cjs pins this list to the hooks' source.",
+  "profile_minimal": [
+    "test-integrity.cjs",
+    "allocation-guard.cjs"
+  ],
+  "PreToolUse": [
+    "pre-edit-config-protection.cjs",
+    "pre-edit-scope-integrity.cjs",
+    "governance-capture.cjs",
+    "commit-attribution-guard.cjs",
+    "test-integrity.cjs",
+    "mcp-health-check.cjs",
+    "adr-outcome-prompt.cjs",
+    "high-agency-gate.cjs",
+    "resource-graph-guard.cjs",
+    "peer-governance-proxy.cjs",
+    "trust-dispatch-gate.cjs",
+    "shared-state-lock.cjs",
+    "allocation-guard.cjs",
+    "route-egress-guard.cjs",
+    "instinct-inject.cjs",
+    "secure-dispatch.cjs",
+    "delegate-read-advisor.cjs",
+    "knight-hook.cjs",
+    "method-evolution-guard.cjs"
+  ],
+  "_userpromptsubmit_comment": "F-095/STORY-BM-003: UserPromptSubmit moves from a standalone knight-hook spawn to the dispatcher so a second hook can share the one node start. knight-hook.cjs already declares UserPromptSubmit in HOOK_EVENTS and derives the event from the payload's hook_event_name rather than argv, so dispatching it is behaviour-preserving. Order is deliberate: the kernel block renders last so it sits closest to the prompt in the merged systemMessage. skill-router.cjs sits in the middle: its candidates are advisory and prompt-specific, so they follow knight-hook's entry context without displacing the kernel block, which must stay last.",
+  "UserPromptSubmit": [
+    "knight-hook.cjs",
+    "skill-router.cjs",
+    "kernel-reinject-prompt.cjs"
+  ],
+  "SessionStart": [
+    "memory-provenance-session-start.cjs",
+    "observe-session-start.cjs",
+    "session-slice-injector.cjs",
+    "method-selfcheck-session-start.cjs",
+    "receipt-emit.cjs",
+    "knight-hook.cjs"
+  ],
+  "PostToolUse": [
+    "governance-capture.cjs",
+    "mcp-health-check.cjs",
+    "post-edit-format.cjs",
+    "post-edit-typecheck.cjs",
+    "graph-commit-linker.cjs",
+    "typed-link-on-commit.cjs",
+    "lifecycle-auto-advance.cjs",
+    "design-greenfield-trigger.cjs",
+    "relay-notifier.cjs",
+    "transcript-capture.cjs",
+    "skill-usage-capture.cjs",
+    "secure-dispatch.cjs",
+    "mcp-response-guard.cjs",
+    "knight-hook.cjs"
+  ],
+  "Stop": [
+    "pyrefly-typecheck.cjs",
+    "observe-session-end.cjs",
+    "flywheel-capture.cjs",
+    "memory-autocapture.cjs",
+    "cost-tracker.cjs",
+    "mee-capture.cjs",
+    "transcript-thinking-capture.cjs",
+    "calibration-signal-extract.cjs",
+    "transcript-finalize.cjs",
+    "shared-state-lock-release.cjs",
+    "receipt-emit.cjs",
+    "measured-gate.cjs"
+  ]
+}

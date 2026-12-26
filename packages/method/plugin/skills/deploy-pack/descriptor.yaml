@@ -1,0 +1,37 @@
+skill: deploy-pack
+architecture: |-
+  An interface contract rather than an executable, which is why it is not user-invocable. It defines
+  the five capabilities any deploy provider must supply — deploy, rollback, health check, environment
+  mapping, required secrets — each with named inputs and outputs, plus the schema of the config file
+  that selects and parameterises a pack. The governed ship flow calls into whichever pack a project
+  declares, and the pipeline generator reads the same contract to emit its deploy stage. A GitHub
+  Actions workflow-dispatch pack ships as the default implementation of the contract.
+features:
+  - >-
+    Governance stays outside the pack by design - packs only execute, so a pack can never approve its
+    own deployment, and an anti-pattern table says so explicitly.
+  - >-
+    Environment names are abstract and mapped per platform, so a project says non-prod or prod while
+    the pack decides whether that means a preview build, a staging slot or a database branch.
+  - >-
+    Every environment-varying value lives in the config file rather than in the pack, so a URL is
+    never hardcoded into something that is cloned across projects.
+  - >-
+    Rollback exists as a first-class capability but is barred from firing automatically - it is
+    destructive and must be requested through the governed ship path.
+implementation:
+  - where: .claude/skills/deploy-pack/SKILL.md
+    symbol: The Contract
+    does: the five required capabilities with their exact input and output fields
+  - where: .claude/skills/deploy-pack/SKILL.md
+    symbol: Field Reference
+    does: the per-field type, requiredness and meaning of the deploy config schema, including the branch policy and default environment
+  - where: .claude/skills/deploy-pack/SKILL.md
+    symbol: "Default Pack: GitHub Actions Workflow Dispatch"
+    does: the built-in implementation — the workflow-dispatch invocations for deploy and rollback and the curl health check
+  - where: .claude/skills/deploy-pack/SKILL.md
+    symbol: Anti-Patterns
+    does: the four disallowed pack behaviours and why each one breaks the separation between execution and governance
+  - where: .claude/skills/deploy-pack/SKILL.md
+    symbol: When This Skill Activates
+    does: names the three entry points — the ship flow's deploy phase, CI ship-stage generation, and deploy config setup

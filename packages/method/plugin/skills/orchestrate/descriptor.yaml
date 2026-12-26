@@ -1,0 +1,34 @@
+skill: orchestrate
+architecture: |-
+  A thin alias entry point that resolves /orchestrate to the /wave multi-session orchestrator — identical
+  flags, phases, scripts and run artifacts. The orchestration it names runs ONE owner goal wide across
+  many concurrent worktree-isolated children, held together by the Context Firewall — the parent ingests
+  only bounded allowlisted artifacts (heartbeats, small reports, trust verdicts, evidence files, git exit
+  codes) and never a child's transcript, so it never compacts. Work flows goal-acceptance, DAG
+  decomposition, owner gate, worktrees, fan-out, control plus trust gate, merge child with independent
+  re-verification, then a structurally non-skippable goal gate.
+features:
+  - >-
+    A pure alias with zero divergent behaviour — it exists only so the /orchestrate name resolves, and it
+    delegates every flag, phase and artifact path to the wave skill rather than restating them.
+  - The firewall it inherits is falsifiable rather than aspirational — a non-allowlisted child read throws at runtime, so a design failure is detectable instead of merely discouraged.
+  - >-
+    The goal gate cannot be bypassed by any flag or autonomy mode — a run is goal-achieved only with a
+    PASS gate record, and convergence is refused on partial or trust-blocked state.
+  - Integrity is separated from correctness — a bounded S0-S4 trust verdict crosses the worktree boundary alongside the work report, so a passing test suite cannot paper over a drifted or confabulating child.
+implementation:
+  - where: .claude/skills/orchestrate/SKILL.md
+    symbol: "# /orchestrate — alias of /wave"
+    does: declares the alias and points every behaviour, flag, script and run artifact at the wave skill
+  - where: .claude/skills/wave/SKILL.md
+    symbol: "## The Context Firewall (the invariant — falsifiable, not aspirational)"
+    does: names the allowlisted artifacts the parent may read and the runtime guard that throws on anything else
+  - where: .claude/skills/wave/SKILL.md
+    symbol: "## Phases (each maps to a script; root `scripts/` symlinks to `nomark_v2/code/scripts/`)"
+    does: the eleven-phase table mapping each phase to its wave script and its output artifact
+  - where: scripts/wave-firewall-assert.cjs
+    symbol: installFullFirewallGuard
+    does: patches every file-read entry point for the control loop so a non-allowlisted child read raises a firewall breach
+  - where: scripts/wave-goal-gate.cjs
+    symbol: runGoalGate
+    does: the terminal gate that calls requireConvergence first and can only record goal-achieved on a PASS

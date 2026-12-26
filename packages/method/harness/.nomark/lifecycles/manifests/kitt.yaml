@@ -1,0 +1,232 @@
+# KITT Lifecycle Manifest — Autonomous SDLC (F-067, EP-020)
+# Orchestrator: /kitt (.claude/skills/kitt/SKILL.md)
+# Design: docs/plans/2026-07-14-kitt-autonomous-sdlc-design.md
+#
+# Seven sequential stages; each consumes the previous stage's artifact.
+# The manifest is linear by design — two loop-backs live in /kitt skill logic
+# (same precedent as autopilot retries):
+#   1. plan: a CRITICAL /analyze finding loops back to /derisk, never proceeds.
+#   2. any stage: bounded retries (1 same-approach + 1 tier-escalated) then PARK.
+# Ship is the ONLY owner gate (owner-locked 2026-07-13). All in-stage owner
+# gates are satisfied by the proxy stack (governance-board -> adversary ->
+# empathy-engine/MEE) with decisions ledgered to .nomark/kitt/{run_id}/ledger.jsonl.
+
+name: kitt
+version: "1.0.0"
+description: "Autonomous SDLC — BRAINSTORM → THINK → DESIGN → PLAN → BUILD → UAT → SHIP (owner hard gate at ship only)"
+
+stages:
+  - id: brainstorm
+    # Socratic refinement; design-approval Hard Gate satisfied by proxy stack.
+    # Lightweight reasoning — sonnet is sufficient; fable reserved for orchestration.
+    entry_criteria: []
+    exit_criteria:
+      - "artifact:kitt-brainstorm-summary.md"
+    trust_gate: 0.5
+    artifacts:
+      - name: kitt-brainstorm-summary.md
+        type: markdown
+    skills:
+      - brainstorming
+      - prompt-engineer
+      - governance-board
+    persona: refiner
+    routing:
+      model: sonnet
+      temperature: 0.3
+      thinking: extended
+    layers:
+      execution: plan
+      enhancements: []
+      guarantee: governance
+
+  - id: think
+    # First-principles pass + pre-mortem before any design commitment.
+    # Analytical reasoning — opus handles complex reasoning; fable only for orchestration.
+    entry_criteria:
+      - "artifact:kitt-brainstorm-summary.md"
+    exit_criteria:
+      - "artifact:kitt-first-principles.md"
+    trust_gate: 0.5
+    artifacts:
+      - name: kitt-first-principles.md
+        type: markdown
+    skills:
+      - think
+      - inverted-thinking
+    persona: analyst
+    routing:
+      model: opus
+      temperature: 0.3
+      thinking: extended
+    layers:
+      execution: plan
+      enhancements: []
+      guarantee: governance
+
+  - id: design
+    # Scope-routed (run manifest): project -> design-greenfield (+ empathy-engine
+    # discovery); epic -> plan_architecture/plan_feature (+ impeccable when UI).
+    # Consequential calls take the adversary pass before the board.
+    # Design requires deep reasoning — opus; fable only for orchestration spine.
+    entry_criteria:
+      - "artifact:kitt-first-principles.md"
+    exit_criteria:
+      - "artifact:kitt-design-summary.md"
+    trust_gate: 0.5
+    artifacts:
+      - name: kitt-design-summary.md
+        type: markdown
+    skills:
+      - design-greenfield
+      - plan_architecture
+      - plan_feature
+      - empathy-engine
+      - impeccable
+      - governance-board
+    persona: designer
+    routing:
+      model: opus
+      temperature: 0.3
+      thinking: extended
+    layers:
+      execution: plan
+      enhancements:
+        - hcd
+      guarantee: governance
+
+  - id: plan
+    # PRD + stories + spec gates. analysis-report.json PASS (exit 0) is the
+    # build precondition (F-060); CRITICAL loops back to derisk in skill logic.
+    # Planning is structured reasoning — sonnet for routine, opus for complex specs.
+    entry_criteria:
+      - "artifact:kitt-design-summary.md"
+    exit_criteria:
+      - "artifact:stories.md"
+      - "artifact:analysis-report.json"
+    trust_gate: 0.3
+    artifacts:
+      - name: plan.md
+        type: markdown
+      - name: stories.md
+        type: markdown
+      - name: analysis-report.json
+        type: json
+    skills:
+      - plan_feature
+      - derisk
+      - analyze
+      - prompt-engineer
+    persona: planner
+    routing:
+      model: sonnet
+      temperature: 0.3
+      thinking: extended
+    layers:
+      execution: plan
+      enhancements: []
+      guarantee: governance
+
+  - id: build
+    # Delegated via /autopilot (or /wave for wide story DAGs, routed by /dispatch).
+    # KITT NEVER BUILDS DIRECTLY — it delegates to a fable-class worker via
+    # allocate.cjs. Per-story routing is dynamic: trivial→haiku, routine→sonnet,
+    # complex→opus. The orchestrator spawns; it does not hold the build.
+    entry_criteria:
+      - "artifact:stories.md"
+      - "artifact:analysis-report.json"
+    exit_criteria:
+      - "artifact:manifest.md"
+    trust_gate: 0.5
+    artifacts:
+      - name: manifest.md
+        type: markdown
+    skills:
+      - autopilot
+      - allocate
+      - tdd
+      - subagent-dispatch
+      - systematic-debugging
+    persona: delegator
+    routing:
+      model: dynamic
+      delegation: allocate.cjs
+      fallback: fable
+      temperature: 0.0
+      thinking: standard
+    layers:
+      execution: build
+      enhancements:
+        - git
+      guarantee: trust-agent
+
+  - id: uat
+    # UAT sweep + Acceptance-Driven Verification. The GREEN .adv/attestation.json
+    # is what /ship's attestation gate reads — this stage arms it.
+    # UAT is verification — sonnet handles test generation; opus for complex debugging.
+    entry_criteria:
+      - "artifact:manifest.md"
+    exit_criteria:
+      - "artifact:uat-results.json"
+      - "artifact:attestation.json"
+    trust_gate: 0.5
+    artifacts:
+      - name: uat-results.json
+        type: json
+      - name: attestation.json
+        type: json
+    skills:
+      - uat-init
+      - uat-generate
+      - uat-run
+      - uat-fix
+      - uat-quality
+      - adv
+    persona: verifier
+    routing:
+      model: sonnet
+      delegation: allocate.cjs
+      fallback: opus
+      temperature: 0.0
+      thinking: extended
+    layers:
+      execution: build
+      enhancements:
+        - security
+        - git
+      guarantee: trust-agent
+
+  - id: ship
+    # THE HARD GATE. Ship brief = run ledger summary + verification evidence +
+    # UAT results + outstanding/defaulted proxy decisions + calibration section.
+    # Owner reply approves/rejects/redirects; no reply = AWAITING-SHIP-APPROVAL
+    # (parked, never expired). cross-model-enforcer runs over the full ledger
+    # before the brief; instinct-learning captures the pattern at run end.
+    entry_criteria:
+      - "artifact:uat-results.json"
+      - "artifact:attestation.json"
+    exit_criteria:
+      - "artifact:completion.json"
+    trust_gate: 0.8
+    gate: owner_approval
+    artifacts:
+      - name: kitt-ship-brief.md
+        type: markdown
+      - name: completion.json
+        type: json
+    skills:
+      - nmship
+      - verification-before-completion
+      - cross-model-enforcer
+      - slack-notify
+      - instinct-learning
+    persona: shipper
+    routing:
+      model: fable
+      temperature: 0.0
+      thinking: extended
+    layers:
+      execution: build
+      enhancements:
+        - git
+      guarantee: trust-agent

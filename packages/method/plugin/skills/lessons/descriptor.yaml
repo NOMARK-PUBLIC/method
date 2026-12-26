@@ -1,0 +1,41 @@
+skill: lessons
+architecture: |-
+  A three-mode manager for the human-authored correction-rule file. With no arguments it reviews —
+  reading every entry and flagging the three failure modes a rule file rots into (stale, vague,
+  duplicate). The add mode is a four-question capture run after any user correction (what happened,
+  what to do instead, why, then append). The clean mode is destructive and therefore gated — it
+  proposes removals with reasoning and waits for explicit user confirmation before deleting anything.
+  Three writing rules govern the entries themselves - precise and actionable rather than cautionary,
+  always carrying the why, and one rule per entry rather than paragraphs.
+features:
+  - Deletion is proposal-then-confirm, never automatic, because the file is the audit trail of past
+    mistakes and a silent prune loses the correction.
+  - The add flow is triggered by a user correction rather than by schedule, so entries trace to a
+    real event instead of being invented.
+  - The review mode names its own decay criteria (stale beyond 30 days of irrelevance, vague with no
+    actionable rule, duplicate) rather than asking for a general opinion.
+implementation:
+  - where: .claude/skills/lessons/SKILL.md
+    symbol: "### add — Capture New Rule"
+    does: >-
+      The four-question capture run after any user correction, ending in an append to the lessons
+      file.
+  - where: .claude/skills/lessons/SKILL.md
+    symbol: "### clean — Remove Obsolete"
+    does: >-
+      The gated removal flow — evaluate relevance, propose with reasoning, wait for confirmation
+      before deleting.
+  - where: .claude/skills/lessons/SKILL.md
+    symbol: "## Rules"
+    does: >-
+      The three entry-quality rules (precise not cautionary, include the why, one rule per entry).
+  - where: tasks/lessons.md
+    symbol: "# Lessons"
+    does: >-
+      The managed file itself, currently holding nine LES- entries appended in the format this skill
+      enforces.
+  - where: tasks/lessons.md
+    symbol: "### LES-002: Never assert absence from truncated output"
+    does: >-
+      A representative entry showing the shape the add mode produces — a named id, a precise rule,
+      and the reasoning behind it.

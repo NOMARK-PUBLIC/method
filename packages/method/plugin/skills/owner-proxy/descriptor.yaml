@@ -1,0 +1,35 @@
+skill: owner-proxy
+architecture: |-
+  A delegation shell that executes a skill chain with the owner's authority and without per-step
+  permission prompts, bounded by a fixed authority stack — CHARTER Article II above the settings deny
+  list, above the proxy, above the chained skills. Each run logs its start to an append-only proxy log,
+  runs a pre-flight that re-reads the integrity rules, lessons and current state, then loops per skill —
+  allocate a model, invoke, read the full output, verify against that skill's done condition, log
+  PASS/FAIL/BLOCKED — retrying at most once before escalating. A named escalation table stops the chain
+  on security-sensitive, irreversible or out-of-scope actions.
+features:
+  - >-
+    Authority is a stack with two absolute floors above it — CHARTER Article II and the settings deny list
+    can never be overridden by the proxy, no matter what the delegated task says.
+  - Every delegation is auditable after the fact — start, per-skill invocation, result and completion all append to the proxy log, which the trust agent can then re-check against actual file state.
+  - >-
+    Escalation is table-driven rather than judged case by case — auth changes, schema changes, CI/CD
+    changes, new dependencies, irreversible operations, two failed attempts and any deny-list hit each
+    stop the chain and return to the owner.
+  - Model allocation is scored per spawn rather than once per chain, and the actual verified outcome is recorded back so the routing rubric is corrected by results.
+implementation:
+  - where: .claude/skills/owner-proxy/SKILL.md
+    symbol: "## Authority Model"
+    does: the four-level authority stack and the explicit list of what the proxy cannot do
+  - where: .claude/skills/owner-proxy/SKILL.md
+    symbol: "### 3. Execute Chain"
+    does: the per-skill loop — allocate, log, invoke, read, verify, log result, one retry then BLOCKED
+  - where: .claude/skills/owner-proxy/SKILL.md
+    symbol: "## Escalation Boundaries"
+    does: the trigger/why table that halts the chain and returns control to the owner
+  - where: scripts/allocate.cjs
+    symbol: score
+    does: the per-spawn scoring entry point the proxy calls to pin a model and effort before delegating
+  - where: .nomark/config/model-allocation.json
+    symbol: models
+    does: the model catalog and rubric the proxy's per-spawn allocation resolves against

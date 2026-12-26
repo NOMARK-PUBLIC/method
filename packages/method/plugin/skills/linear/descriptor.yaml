@@ -1,0 +1,44 @@
+skill: linear
+architecture: |-
+  A context-firewalled sync between the local story file and Linear issues. The parent session never
+  makes an MCP call itself — it parses the subcommand, answers help locally, and otherwise scores an
+  allocation and spawns a pinned subagent carrying a long verbatim prompt, then displays only the
+  subagent's structured summary without re-reading any MCP data. The mapping is strictly
+  hierarchical, with every story parented to a feature and every feature to an epic, so creation is
+  always top-down and no child is written before its parent id exists. Mutating subcommands that
+  could damage a remote tree audit first and act only after confirmation.
+features:
+  - All Linear traffic happens inside a subagent so raw MCP JSON never enters the parent context;
+    only a capped structured summary comes back.
+  - The repair subcommand is two-phase by design — a full audit report of orphans, wrong parents,
+    missing types and unknown issues is presented and confirmed before a single reparent is written.
+  - Conflicts are never auto-resolved; the subagent returns both sides' state and timestamps and the
+    parent asks the owner, then dispatches a follow-up subagent to execute the choice.
+  - Every spawn is allocate-scored and pinned, with the verification outcome recorded back against
+    the allocation id after the parent re-checks the result.
+implementation:
+  - where: .claude/skills/linear/SKILL.md
+    symbol: "### Subagent Dispatch"
+    does: >-
+      The delegation contract — score an allocation, pin model and effort on the Agent spawn, then
+      trust and relay the subagent's summary.
+  - where: .claude/skills/linear/SKILL.md
+    symbol: "### repair <project>"
+    does: >-
+      The audit-then-fix flow that classifies open issues as orphaned, wrong-parent, missing-type,
+      unknown or OK and waits for confirmation before Phase 2.
+  - where: .claude/skills/linear/SKILL.md
+    symbol: "### create <project>"
+    does: >-
+      The three-phase top-down creation (epics, then features with parentId, then stories) that stops
+      with an error rather than creating a child under a missing parent.
+  - where: .claude/skills/linear/SKILL.md
+    symbol: "## Rules"
+    does: >-
+      The invariants — never duplicate an issue, never overwrite assignee or priority, never create a
+      story without a parent feature, warn rather than guess a missing parent.
+  - where: scripts/allocate.cjs
+    symbol: score
+    does: >-
+      Computes the model and effort the subagent spawn is pinned to, which the allocation-guard hook
+      requires before any spawn.

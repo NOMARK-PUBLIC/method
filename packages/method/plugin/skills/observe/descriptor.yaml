@@ -1,0 +1,36 @@
+skill: observe
+architecture: |-
+  A paired start/end instrumentation pass that turns instincts into measured objects rather than assumed
+  ones. At session start it snapshots which instincts were available and the task scope; at session end
+  it scans the session for whether each instinct's trigger fired, whether its action was followed or
+  bypassed, and what the session's story outcome was — then folds those per-session facts into cumulative
+  counters in progress.md, recomputes applied rate and outcome rate, tags long-idle instincts dormant,
+  rewrites the compact tier-1 index, and appends the observation to an append-only dated archive.
+features:
+  - >-
+    Outcome-linked rather than usage-linked — the primary metric is outcome rate (when the instinct fired,
+    did the session succeed), with injection, applied and fallback counts kept only as supporting data.
+  - >-
+    Two-tier storage split by cost — full cumulative history lives in the instinct-health table, while a
+    roughly 15-tokens-per-instinct index is what actually gets loaded into a session's context.
+  - Dormancy is a measured state with a data floor — an instinct is only tagged dormant after 30+ injections with an applied rate under 0.2, and can reactivate if the rate recovers.
+  - >-
+    Fabrication-resistant by rule — an uncertain application is recorded as "no" with a note, counters are
+    never reset, and past archive entries are never edited.
+implementation:
+  - where: .claude/skills/observe/SKILL.md
+    symbol: "## Session-End Observation"
+    does: the scan for trigger/applied/fallback, the story-outcome determination, and the write-then-archive sequence
+  - where: .claude/skills/observe/SKILL.md
+    symbol: "## Component Metrics (## instinct-health)"
+    does: the cumulative counter table and the exact increment rules applied on each session end
+  - where: .claude/skills/observe/SKILL.md
+    symbol: "## Dormant Tagging"
+    does: the 30-injection / 0.2-applied-rate dormancy threshold and the reactivation path
+  - where: scripts/instinct-index-generator.cjs
+    symbol: stats
+    does: >-
+      the generator that reads the registry; `index.stats` holds the counts read at session start to build the availability snapshot
+  - where: .claude/skills/observe/SKILL.md
+    symbol: "## Tier 1 Instinct Index (## instinct-index)"
+    does: the compact context-loaded index, with dormant instincts excluded from it but retained in health history

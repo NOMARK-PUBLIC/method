@@ -1,0 +1,41 @@
+skill: lazy-debt
+architecture: |-
+  A one-shot read-only harvester. It greps the repo for comment-prefixed simplification markers,
+  deliberately requiring a real comment prefix so prose that merely mentions the convention (the
+  principle doc, the skill files) never enters the ledger, excludes node_modules, .git and build
+  output, then renders one row per marker grouped by file — file and line, what was simplified, the
+  ceiling named, and the upgrade trigger, all parsed out of the marker's own three-part convention.
+  Markers naming no upgrade path are tagged as rot risk, and the run ends with a counted total. It
+  changes nothing unless asked to persist the ledger.
+features:
+  - The grep is prefix-anchored to comment syntax, which is what keeps the ledger free of
+    self-referential matches from documentation about the convention.
+  - Rot detection is the point — a marker with no stated way out gets a no-trigger tag, because those
+    are the deferrals that silently become permanent.
+  - Strictly read-and-report; persistence to a repo-root ledger file happens only on request, and
+    correctness, security and performance findings are routed elsewhere rather than absorbed here.
+implementation:
+  - where: .claude/skills/lazy-debt/SKILL.md
+    symbol: "## Scan"
+    does: >-
+      Holds the exact grep, its comment-prefix anchor and its exclude list, with the rationale for
+      requiring the prefix.
+  - where: .claude/skills/lazy-debt/SKILL.md
+    symbol: "## Output"
+    does: >-
+      Defines the per-marker row shape, the no-trigger tag, and the counted closing line including
+      the clean-ledger case.
+  - where: .claude/skills/lazy-debt/SKILL.md
+    symbol: "## Boundaries"
+    does: >-
+      Fixes the skill as read-only and one-shot, and scopes it to deferred simplifications only.
+  - where: .nomark/principles/least-code.md
+    symbol: "## Deferral honesty — the simplification-debt marker"
+    does: >-
+      Defines the three-part marker convention this skill parses and names the no-trigger flag it
+      must raise.
+  - where: .nomark/principles/least-code.md
+    symbol: "## Enforcement"
+    does: >-
+      Registers this skill as the harvester half of the least-code principle, paired with /lazy as
+      the write-time reflex.

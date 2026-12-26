@@ -1,0 +1,35 @@
+skill: authorize
+architecture: |-
+  A durable provenance primitive for delegated autonomous work, solving the trust-transfer-to-children
+  problem — a child worker has no independent way to check a parent session's claim that "the owner
+  authorized this". The skill is a thin protocol wrapper over scripts/authorize.cjs, which writes a
+  scope-bounded JSON manifest to .nomark/authorizations/auth-YYYY-MM-DD-{slug}.json carrying the owner
+  identity, the verbatim owner quote, the permitted features and operations, a cost ceiling, a worker cap and
+  an expiry. Workers verify before their first action, confirm the operation is inside scope.operations,
+  respect the cumulative ceiling, cite the manifest in evidence and commit trailers, and append a citation to
+  the append-only .nomark/audit/authorizations.jsonl log. Manifests are forward-only — revoke or expire, never
+  edit.
+features:
+  - "Verification is the worker's obligation, not the parent's assertion — a failed verify (expired, revoked, signature mismatch, missing field) is a hard STOP, so unverifiable authorization claims cannot be acted on."
+  - "Scope is enforced along three axes at once — named operations, named features, and a cumulative cost ceiling summed across all prior worker citations in the audit log."
+  - "The owner_quote is the load-bearing provenance signal — later audit verifies it as a literal string against persisted session transcripts under .nomark/sessions/, so the manifest cannot be manufactured after the fact."
+  - "Complements rather than duplicates high-agency grants — the manifest is the broad batch scope, grants are point-in-time per-action checkpoints inside it, and both reuse the owner-signature approval pattern."
+implementation:
+  - where: scripts/authorize.cjs
+    symbol: create
+    does: Writes the manifest from the owner's slug, scope, cost ceiling, quote, approval string and expiry, and opens its audit-log entry.
+  - where: scripts/authorize.cjs
+    symbol: verify
+    does: The gate every worker runs before its first action — checks expiry, revocation, approval pattern and required fields, and is what turns a claim into evidence.
+  - where: scripts/authorize.cjs
+    symbol: cite
+    does: Appends a worker citation (agent id, action, cost) so the audit trail links each delegated action back to the manifest and the ceiling can be summed.
+  - where: scripts/authorize.cjs
+    symbol: revoke
+    does: Withdraws a manifest before expiry with a recorded reason, since manifests are forward-only and never edited in place.
+  - where: .nomark/authorizations/schema.json
+    symbol: scope
+    does: Schema property bounding what a manifest may authorize, alongside owner, source, approval, expires_at and revoked.
+  - where: packages/method/nomark_v2/code/claude-harness/skills/authorize/SKILL.md
+    symbol: "## What workers should do"
+    does: The six-step worker protocol — locate, verify, confirm scope, respect ceiling, cite in evidence and commits, append citation.

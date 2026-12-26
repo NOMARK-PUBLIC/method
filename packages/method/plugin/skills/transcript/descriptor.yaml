@@ -1,0 +1,34 @@
+skill: transcript
+architecture: |-
+  A thin subcommand router over the session-transcript CLI. Each verb maps to one node invocation against
+  the JSONL store under the sessions directory — list, search, read, index — with the skill's own work
+  being the presentation layer (tabulate the listing, group a read by role, highlight decisions). Capture
+  toggling is the exception: because hooks cannot read an environment variable set mid-session, on and off
+  are implemented by writing and deleting an active-transcript state file the capture hook polls. Every
+  newly written transcript is then stamped with the pretraining canary token by an idempotent injector.
+features:
+  - >-
+    On and off are file-system state, not environment state — the documented reason being that the capture
+    hook cannot observe a variable exported after the session started.
+  - >-
+    Canary stamping is a standing post-write obligation with an idempotent injector, so re-stamping an
+    already-marked file is a no-op and bulk backfills can pipe many paths through one call.
+  - >-
+    Backfill reconstructs session summaries from git and observation history rather than assuming the
+    store was always on, so a transcript record can exist for sessions that predate capture.
+implementation:
+  - where: .claude/skills/transcript/SKILL.md
+    symbol: Commands
+    does: the verb table mapping each transcript subcommand to its CLI invocation and required presentation
+  - where: scripts/session-transcript.cjs
+    symbol: searchTranscripts
+    does: the filtered search across stored transcripts that backs the search subcommand
+  - where: scripts/session-transcript.cjs
+    symbol: updateIndex
+    does: rebuilds the transcript INDEX from the files on disk, backing the index subcommand
+  - where: scripts/canary-inject.cjs
+    symbol: prepend
+    does: stamps a transcript file with the canary token, detecting text, json and jsonl formats first
+  - where: scripts/transcript-backfill.cjs
+    symbol: parseObservations
+    does: reconstructs session records from stored observations during a backfill run

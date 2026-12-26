@@ -1,0 +1,45 @@
+skill: empathy-engine
+architecture: |-
+  An eight-step research-simulation pipeline adapted from the IDEO Field Guide, with structural
+  anti-bias mechanisms bolted into the sequence so they cannot be skipped. Frame is extracted from
+  SOLUTION.md; evidence is harvested from seven named source classes with a hard floor of three
+  distinct types; a 6-9 persona panel is composed from a typed table where each persona is a
+  composite of retained-URL evidence rather than an invention; a mandatory Silence Audit runs before
+  any interview; interviews are evidence-bounded (a persona with no evidence on a topic must say so)
+  and per-claim confidence-tagged; insights are extracted in "[Who] needs [what] because [why]" form
+  and given INS-XXX ids; HMW variants are generated; and everything is saved and proposed to
+  SOLUTION.md for owner approval. Two synthesis depths exist — a fast single pass, or the full
+  five-phase thematic-synthesis pipeline when the insights will drive a real decision.
+features:
+  - Two anti-sycophancy mechanisms are structural, not advisory — the Hostile Critic persona is
+    marked MANDATORY in the panel table and the Silence Audit is a step that "cannot be skipped".
+  - Interviews are evidence-bounded and contradiction-preserving — personas must decline topics their
+    evidence does not cover, disagree where the data shows frustration, and carry both sides.
+  - A dual-consumer lens extends the IDEO base to AI-agent consumers alongside human ones.
+  - The MED confidence ceiling on synthetic evidence survives escalation — routing to the rigorous
+    five-phase synthesis buys rigour, not a higher ceiling; only real provenance reaches HIGH.
+implementation:
+  - where: .claude/skills/empathy-engine/SKILL.md
+    symbol: "### Step 3: Construct Persona Panel (6-9 Personas)"
+    does: >-
+      The nine-row persona-type table with IDEO method, purpose and required-ness, plus the minimum
+      panel of four (Mainstream User + Hostile Critic + two others).
+  - where: .claude/skills/hostile-critic/SKILL.md
+    symbol: "## Mandatory Status"
+    does: >-
+      Defines the adversarial persona this engine cannot omit, and the negative-weighted evidence
+      sources it must be built from.
+  - where: .claude/skills/silence-audit/SKILL.md
+    symbol: "## The Protocol"
+    does: >-
+      The six-step audit invoked at Step 4 — over- and under-representation checks, material impact
+      assessment, mitigation, and a blind spot rating.
+  - where: .claude/skills/hmw-generator/SKILL.md
+    symbol: "### 2. Generate Variants at Different Scopes"
+    does: >-
+      Turns each extracted INS-XXX insight into scoped How Might We variants at Step 7.
+  - where: .claude/skills/thematic-synthesis/SKILL.md
+    symbol: "## Integrity — the provenance ceiling (CHARTER Article II)"
+    does: >-
+      The rigorous alternative to Step 6's single-pass extraction, invoked with provenance synthetic,
+      and the place the MED-ceiling rule is enforced rather than merely stated.

@@ -1,0 +1,42 @@
+skill: fix
+architecture: |-
+  The in-place repair operation of the instinct lifecycle — same id, new version. It resolves the
+  target through the instinct index, displays the full current content including frontmatter, takes
+  the correction, then rewrites the body while deliberately preserving the identity fields (id,
+  created, domain, source_session) and holding confidence constant, because a repair is not new
+  evidence. Only type, updated and the observation count move. A Level 1 verification step re-reads
+  the modified file and confirms the structural sections survived the rewrite, and the operation is
+  not complete until a lineage entry is appended carrying a version hash computed as the first seven
+  characters of the SHA-256 of the updated file, so an instinct's edit history is reconstructable
+  even though the file itself only ever shows its latest state.
+features:
+  - Confidence is explicitly untouched — only observations, confirms and decay move it, so a fix
+    cannot be used to launder a weak instinct into a stronger one.
+  - Identity is preserved by field list rather than by convention — id, created, domain and
+    source_session survive every repair, which is what makes the same instinct traceable across
+    versions.
+  - The lineage entry is mandatory with no exceptions, and it carries a content hash, so a silent
+    rewrite is detectable.
+  - It knows its own limit — an instinct that is fundamentally wrong rather than imprecise routes to
+    reject-and-recapture, and one that merely needs a narrower variant routes to /derive.
+implementation:
+  - where: .claude/skills/fix/SKILL.md
+    symbol: "## Process"
+    does: >-
+      The seven steps — load from the index, present current state, apply the fix with the preserved
+      and updated frontmatter fields, re-read to verify, append the hashed lineage entry, update the
+      index type, summarise.
+  - where: .claude/skills/fix/SKILL.md
+    symbol: "## Rules"
+    does: >-
+      Same id always, type reflects the last operation, the lineage entry is unconditional,
+      confidence never changes, and the escalation path when the pattern itself is wrong.
+  - where: scripts/instinct-index-generator.cjs
+    symbol: instincts
+    does: >-
+      the generator that reads the instinct registry; `index.instincts` is the id-keyed map this skill resolves a target file path from and writes the updated type back to
+  - where: .claude/skills/derive/SKILL.md
+    symbol: "## Rules"
+    does: >-
+      The complementary operation — derive adds a narrower variant beside an unchanged parent, and
+      names /fix as the correct route when the parent is wrong rather than merely broad.

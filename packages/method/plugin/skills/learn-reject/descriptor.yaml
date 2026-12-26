@@ -1,0 +1,43 @@
+skill: learn-reject
+architecture: |-
+  The negative half of the instinct feedback loop, and asymmetrically heavier than the positive one.
+  It resolves the instinct id across the pending and proven trees, displays the pattern, then asks
+  the user for a reason before touching anything — the reason is required because it becomes the
+  evidence line. It applies a fixed -0.4 delta floored at 0.0, stamps the update time, and appends a
+  dated REJECTED entry carrying the reason and the before/after confidence. Two thresholds then fire
+  state changes rather than reports: dropping below 0.7 demotes a proven instinct back to pending,
+  removes it from the lessons file and rewrites the index, and dropping below 0.3 marks it for
+  removal by the next prune.
+features:
+  - The -0.4 penalty is deliberately larger than the +0.3 reward, so a wrong instinct is unlearned
+    faster than a right one is confirmed.
+  - It refuses to record a rejection without a stated reason, keeping the evidence log explanatory
+    rather than a bare score change.
+  - Demotion is the exact inverse of promotion — the file moves back to pending, the lessons entry is
+    removed, and the index status is corrected, so nothing stays loaded at session start on a stale
+    score.
+implementation:
+  - where: .claude/skills/learn-reject/SKILL.md
+    symbol: "## Process"
+    does: >-
+      The eleven numbered steps — resolve, display, ask why, apply -0.4, append the REJECTED evidence
+      line, handle the sub-0.3 and sub-0.7 thresholds, update the index.
+  - where: .claude/skills/capture/SKILL.md
+    symbol: "## Confidence Scoring"
+    does: >-
+      The shared delta table and threshold bands, where the -0.4 rejection delta and the below-0.3
+      expiry rule are defined once for all instinct commands.
+  - where: scripts/instinct-index-generator.cjs
+    symbol: instincts
+    does: >-
+      the generator that reads `index.instincts`, the id-to-record map whose status field this skill flips on demotion
+  - where: tasks/lessons.md
+    symbol: "# Lessons"
+    does: >-
+      The file a demoted instinct is removed from, so a rejected pattern stops being loaded as a
+      standing rule.
+  - where: .claude/skills/learn-confirm/SKILL.md
+    symbol: "# Learn Confirm — Validate an Instinct"
+    does: >-
+      The mirrored positive operation this skill reverses, sharing the same file layout and index
+      update steps.

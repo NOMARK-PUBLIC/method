@@ -1,0 +1,30 @@
+skill: plan_assessment
+architecture: |-
+  A feasibility pass that runs before architecture is designed, producing one technical assessment
+  document per subsystem. Four steps in order — analyse technical requirements (services, integration
+  points, security and compliance, performance, cost); classify risk across five named categories with
+  probability, impact and a concrete mitigation for each; plan resources (services, IAM boundaries, time
+  estimates, testing and rollback); then emit the assessment. Its output is a go/no-go summary plus a
+  phased implementation strategy that the architecture and story-breakdown steps consume.
+features:
+  - >-
+    Risk is decomposed into five fixed categories — complexity, integration, security, performance and
+    cost — rather than assessed as one undifferentiated number.
+  - Every risk entry carries probability, impact and a specific mitigation, so an accepted risk is distinguishable from an unexamined one.
+  - >-
+    Dependencies are stated with readiness — each prerequisite subsystem is marked ready or not, and a
+    blocker is described, which is what makes the assessment usable as a sequencing input.
+  - Success criteria are written as checkable conditions covering provisioning, integration tests, security scan severity and performance benchmarks.
+implementation:
+  - where: .claude/skills/plan_assessment/SKILL.md
+    symbol: "### 2. Identify Technical Risks"
+    does: the five risk categories the subsystem is assessed against before any design work starts
+  - where: .claude/skills/plan_assessment/SKILL.md
+    symbol: "### 3. Resource Planning"
+    does: enumerates required services, IAM and security boundaries, per-component time estimates, and deployment plus rollback procedures
+  - where: .claude/skills/plan_assessment/SKILL.md
+    symbol: "## Assessment Template"
+    does: the output document skeleton — executive summary, requirements, risk analysis, resource plan, phased strategy, success criteria
+  - where: .claude/skills/plan_assessment/SKILL.md
+    symbol: "## Integration"
+    does: names the two downstream consumers — /plan-feature for story breakdown and /plan-architecture for technical decisions

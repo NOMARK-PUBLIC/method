@@ -1,0 +1,28 @@
+skill: allocate
+architecture: |-
+  A cost-tiered routing gate that runs immediately before work is delegated. It scores a task on
+  Specification, Difficulty and Stakes, then returns the CHEAPEST model in the catalog that carries evidence
+  of clearing verification at that score — so the expensive model is spent only where it is differentiated.
+  The catalog, not the agent's intuition, is the sole authority on model tiers and prices.
+features:
+  - Routing is evidence-backed rather than asserted — each catalog entry carries measured pass counts and the
+    ledger they were joined from, so a tier claim can be audited instead of trusted.
+  - >-
+    The catalog is the single source of model tiers, which is also what makes it load-bearing elsewhere —
+    KITT's admission floor reads the same file, so a catalog edit can silently move an unrelated gate.
+  - Model IDs are treated as infrastructure references and never written from memory.
+  - An allocation is closed out by recording the actual outcome and cost, so the rubric is corrected by
+    results rather than drifting on assumption.
+implementation:
+  - where: .claude/skills/allocate/SKILL.md
+    symbol: The discipline, in order
+    does: the ordered procedure from scoring a task through to pinning the returned model and effort
+  - where: .claude/skills/allocate/SKILL.md
+    symbol: Rubric summary
+    does: maps Specification / Difficulty / Stakes scores onto catalog tiers
+  - where: scripts/allocate.cjs
+    symbol: resolveRoute
+    does: resolves the Specification/Difficulty/Stakes scores onto a catalog model and effort tier
+  - where: .nomark/config/model-allocation.json
+    symbol: models
+    does: the catalog of tiers, prices, limitations and verification evidence that routing resolves against

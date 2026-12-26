@@ -1,0 +1,46 @@
+skill: instincts
+architecture: |-
+  The read-only viewer over the instinct store — it never mutates a record. It reads
+  tasks/instincts/index.json, reports an empty store as a prompt to run /learn, and
+  otherwise renders three tables in a fixed order: Proven (confidence >= 0.7, already loaded
+  into lessons.md), Pending (0.3 to 0.69, with a remaining TTL column), and Promoted (with
+  the skill each one evolved into). Two derived signals are layered on the raw listing —
+  at-risk pending instincts within 7 days of TTL expiry, and promotion candidates at
+  confidence >= 0.9. Four argument modes select the view: no args for the full overview,
+  domain for a single-domain filter, search for a query across titles and tags regardless
+  of status, and stats for counts, top domains, average confidence and oldest pending.
+features:
+  - >-
+    Status-ordered rather than time-ordered — the display leads with what is trusted enough
+    to be in play and ends with what has already left the store.
+  - >-
+    Surfaces the two decision-relevant edges of the lifecycle explicitly: what is about to
+    expire, and what has earned promotion to a skill.
+  - >-
+    Read-only — it is the inspection counterpart to instinct-learning's write path, so
+    viewing the store can never perturb confidence.
+  - >-
+    Search cuts across status, so a pattern can be found by tag even after it has decayed
+    into pending or been promoted out.
+implementation:
+  - where: scripts/instinct-index-generator.cjs
+    symbol: instincts
+    does: >-
+      the generator that reads `index.instincts`, the id-keyed map the viewer's tables are rendered from, with the sibling `stats` block backing the stats subcommand
+  - where: scripts/instinct-index-generator.cjs
+    symbol: statusCode
+    does: >-
+      Renders the same index into the compact progress.md instinct-index table, mapping
+      pending/proven/promoted/dormant to P/V/M/D and excluding dormant records from the body
+      while still counting them in the footer.
+  - where: .claude/skills/instincts/SKILL.md
+    symbol: "### Display Format"
+    does: >-
+      Fixes the three table shapes — ID, domain, confidence, observations, last updated and
+      tags for proven, the same plus a TTL column for pending, and ID/domain/promoted-to for
+      promoted.
+  - where: .claude/skills/instincts/SKILL.md
+    symbol: "## Subcommands"
+    does: >-
+      Defines the four modes — bare overview, domain filter over the six domains, tag and
+      title search, and the stats summary of counts, top domains and average confidence.

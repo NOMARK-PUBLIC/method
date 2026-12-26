@@ -1,0 +1,31 @@
+skill: route
+architecture: |-
+  A two-axis classifier that turns a plain-language task description into a named command sequence. It reads
+  the description for intent signals across nine intents, sizes the work on a five-step scope ladder from
+  TRIVIAL to EPIC, then looks up the intent-plus-scope pair in a fixed table of workflows — each an ordered
+  list of NOMARK commands with the reason each step is there. A missing-context check sits between
+  classification and output. The skill recommends and stops; it never executes the workflow it names.
+features:
+  - Scope changes the workflow, not just its length — a SMALL feature routes straight to /build while a
+    LARGE/EPIC one is forced through PRD, feasibility and eval-gated shipping first.
+  - It is disable-model-invocation, so it only runs when the operator asks, and its output is a plan the
+    operator chooses to start rather than an action already taken.
+  - Under-specification is bounded — three or more unknowns trigger a question, and the rule is one
+    clarifying question, not five.
+  - Planning is non-negotiable above SMALL — /think is never skipped for MEDIUM or larger scope.
+implementation:
+  - where: .claude/skills/route/SKILL.md
+    symbol: "### 1. Classify Intent"
+    does: the nine-intent signal table (feature, bugfix, refactor, research, review, test, deploy, learn, plan)
+  - where: .claude/skills/route/SKILL.md
+    symbol: "### 2. Assess Scope"
+    does: the TRIVIAL to EPIC ladder with its file-count and exchange-count definitions
+  - where: .claude/skills/route/SKILL.md
+    symbol: "### 3. Route to Commands"
+    does: the per-intent command sequences, including the scope-split feature workflows
+  - where: .claude/skills/route/SKILL.md
+    symbol: "### 4. Check for Missing Context"
+    does: the five unknowns that, if three or more are unanswered, force a question before routing
+  - where: .claude/skills/route/SKILL.md
+    symbol: "## Rules"
+    does: fixes the recommend-don't-execute boundary and the one-question limit

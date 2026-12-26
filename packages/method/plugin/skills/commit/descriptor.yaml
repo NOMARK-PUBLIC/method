@@ -1,0 +1,36 @@
+skill: commit
+architecture: |-
+  A seven-step ordered path from working tree to pushed commit, with the verification gate first and
+  the progress.md update last. Files are staged individually rather than wholesale, the message is
+  built from story context so it carries the story and feature IDs, and those IDs are what a
+  PostToolUse hook parses after the commit to attach a commit node to the traceability graph. Two of
+  its rules are mechanically enforced by hooks rather than left to discipline; the frontmatter is
+  explicit about which of the rest are not.
+features:
+  - >-
+    The commit message is a traceability artifact, not prose - story and feature IDs in the subject
+    are what let the graph linker attach the commit to the work it belongs to, and a message with no
+    refs triggers a warning.
+  - >-
+    Bans `git add -A` outright, because wholesale staging is how secrets and binaries reach history.
+  - The AI-attribution ban is enforced by a PreToolUse hook that blocks the write regardless of what a
+    session instruction says, so it cannot be argued around.
+  - >-
+    Its own frontmatter declares which rules are unenforced (the verification step, story-ID
+    inclusion, the no-`add -A` rule), so the reader knows where discipline is still load-bearing.
+implementation:
+  - where: .claude/skills/commit/SKILL.md
+    symbol: Process
+    does: the ordered gate-stage-message-commit-push-record sequence, verification first and progress.md last
+  - where: .claude/skills/commit/SKILL.md
+    symbol: Commit Message Traceability
+    does: the ref formats the graph hook extracts and the good/bad message contrast
+  - where: .claude/skills/commit/SKILL.md
+    symbol: Rules
+    does: the hard prohibitions — no unverified commit, no `git add -A`, no unapproved force push, no AI attribution on any surface
+  - where: .claude/hooks/commit-attribution-guard.cjs
+    symbol: findAttribution
+    does: detects AI-attribution trailers and footers in the message so the guard can block the write
+  - where: .claude/hooks/graph-commit-linker.cjs
+    symbol: run
+    does: parses story, feature and Linear refs out of the committed message and writes the commit node and its edges into the graph

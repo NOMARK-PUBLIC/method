@@ -1,0 +1,34 @@
+skill: synthesize
+architecture: |-
+  A fan-out-then-reconcile search across whatever MCP servers and local stores are actually connected.
+  The query is first classified by shape (person, project, topic, decision, timeline) because that decides
+  which sources are worth hitting; parallel searches then run across a fixed source-to-target table
+  covering meetings, task trackers, docs, code, chat, local memory and the project spec files; results are
+  folded into one templated synthesis whose report explicitly names both the sources queried and the
+  sources that were unavailable.
+features:
+  - >-
+    Absence is a first-class output — every report carries a "Not available" line and a Gaps section, so a
+    thin answer is distinguishable from a thin corpus.
+  - >-
+    Source coverage is a table rather than ad-hoc, mapping each category to what to search inside it so
+    the fan-out is repeatable across sessions.
+  - >-
+    Output depth is chosen by query weight — a quick query returns a compact summary, a deep one a full
+    document persisted under a dated context path.
+implementation:
+  - where: .claude/skills/synthesize/SKILL.md
+    symbol: "Step 1: Parse the Query"
+    does: classifies the query into the five shapes that determine which sources are searched
+  - where: .claude/skills/synthesize/SKILL.md
+    symbol: "Step 2: Fan Out Across Connected MCPs"
+    does: the source table mapping meetings, tasks, docs, code, chat, memory and project files to what to search
+  - where: .claude/skills/synthesize/SKILL.md
+    symbol: "Step 3: Synthesize"
+    does: the report template carrying Searched, Not available, per-source findings, Gaps and Recommended Actions
+  - where: .claude/skills/synthesize/SKILL.md
+    symbol: "Step 4: Output"
+    does: chooses compact versus full output and persists substantial results to a dated context file
+  - where: .claude/skills/synthesize/SKILL.md
+    symbol: Tips
+    does: names the baseline reads and the structured-index-before-grep ordering

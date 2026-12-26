@@ -1,0 +1,33 @@
+{
+  "version": "1.0.0-rc1",
+  "definitions": "https://github.com/NOMARK-PUBLIC/NDO-Standards",
+  "entities": [
+    "agent",
+    "allocation",
+    "atomic-decision",
+    "authorization",
+    "capability",
+    "composite-decision",
+    "context",
+    "decision",
+    "decision-memory",
+    "evaluation",
+    "evidence",
+    "execution",
+    "identity",
+    "learning",
+    "model",
+    "organization",
+    "outcome",
+    "policy",
+    "prompt",
+    "provider",
+    "reasoning",
+    "retrieval",
+    "risk",
+    "surface",
+    "task",
+    "trust",
+    "verification"
+  ]
+}

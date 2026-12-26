@@ -1,0 +1,41 @@
+skill: harness-doctor
+architecture: |-
+  A five-phase evolution loop over the harness itself (kernel CLAUDE.md, skills, agents, hooks, reference
+  docs). Phase 0 pegs every capability claim to the Claude Code docs index fetched this run, diffed against a
+  stored watermark. Phase 1 mines the harness's four existing observation organs — lessons, instincts,
+  skill-usage telemetry, the MEE ledger — instead of building a parallel log. Phase 2 measures context cost,
+  duplication and gate status freshly. Phase 3 emits each finding as a fixed-shape Decision candidate keyed on
+  its PATHOLOGY rather than the task that exposed it. Phase 4 applies only what an owner approved, or what a
+  four-legged autonomy interlock clears, then verifies with the same gates and updates the watermark.
+features:
+  - >-
+    Docs-pegged rather than memory-pegged — trained knowledge of Claude Code is treated as stale by
+    construction, so a capability claim without a URL fetched this run is a confabulation.
+  - >-
+    Propose/credit split. The doctor proposes; deterministic gates and the behavioural simulator credit.
+    Skill-text edits ship as bounded, base-hashed patches so the gate can score them mechanically.
+  - >-
+    An unattended run may auto-apply at most ONE change, and only when all four legs hold — S0-safe class,
+    an active Article XII grant, a zero-regression simulator run, and trust at or above 0.5.
+  - >-
+    It owns the behavioural fixture suite it is graded by, with explicit refresh triggers and the rule that the
+    OLD suite runs first as baseline — never grade a refresh with the fixtures it just wrote.
+  - >-
+    Explicitly in scope of its own Phases 1 through 3, and declares its loss of PROPOSE/EXECUTE separation
+    rather than claiming constitutional conformance it does not have.
+implementation:
+  - where: .claude/skills/harness-doctor/SKILL.md
+    symbol: "## Phase 0 — Peg to the live docs (never memory)"
+    does: fetches code.claude.com/docs/llms.txt, diffs it against the stored watermark, and delegates deep reads
+  - where: .claude/skills/harness-doctor/SKILL.md
+    symbol: "## Phase 3 — Diagnose and propose (owner-gated)"
+    does: the FINDING / PATHOLOGY / EVIDENCE / PROPOSAL / RISK / CONFIDENCE template and the pathology-keying rule
+  - where: .claude/skills/harness-doctor/SKILL.md
+    symbol: "## Fixture stewardship (the doctor owns the flight simulator)"
+    does: refresh triggers and the coverage-may-move-never-shrink rule for the harness-sim eval suite
+  - where: .nomark/schemas/skill-patch.schema.json
+    symbol: predicted_effect
+    does: the bounded-patch field carrying a proposal's predicted effect, so scoring happens after prediction
+  - where: scripts/skill-eval-gate.cjs
+    symbol: findGuardingFixtures
+    does: locates the fixtures guarding a patched skill; finding none is the exit-3 case that blocks auto-apply

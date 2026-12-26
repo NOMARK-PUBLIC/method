@@ -1,0 +1,33 @@
+skill: relay
+architecture: |-
+  A user-facing wrapper over the existing NOMARK relay runtime that turns session continuity into a versioned
+  artifact. It measures context pressure against a bounded threshold, serialises the active unit-of-work into a
+  `relay/v1` JSON bundle (objective, scope with explicit anti-scope, timeline, proof-carrying completed work,
+  pending, decisions, blockers, file SHAs, critical facts, resume block), then dispatches through one of three
+  per-surface adapters. The receiving session is not trusted to resume by reading — it must execute the
+  bundle's `resume.self_check` assertions and refuse on any failure.
+features:
+  - Per-surface honesty is structural, not editorial — each adapter declares what it cannot do, and the Chat
+    adapter states outright that programmatic spawn does not exist rather than falling back silently.
+  - Context percentage carries its own provenance — `context.method`, `measured` and `margin` travel in the
+    bundle, so a heuristic reading can never be mistaken for a measurement.
+  - Three modes with different costs — `checkpoint` writes a plain handoff doc with no spawn, while
+    `relay`/`handover` write the full bundle; both reference artifacts by path rather than copying them.
+  - A failure-mode audit is part of the contract — ten named silent-failure modes each get a surfacing
+    mechanism (relay_depth caps, mandatory sha256 assertions, size caps that split rather than truncate).
+implementation:
+  - where: .claude/skills/relay/SKILL.md
+    symbol: "## Handoff bundle schema (`relay/v1`)"
+    does: the versioned JSON contract plus the required invariants — non-empty critical_facts, non-empty self_check, non-null proofs
+  - where: .claude/skills/relay/SKILL.md
+    symbol: "## Resumption protocol"
+    does: the six-step receiving-side sequence, including refusing on self-check failure and never re-doing proven completed work
+  - where: .claude/skills/relay/adapters/code.md
+    symbol: "## Capabilities (honest)"
+    does: the per-capability honesty table whose launcher-contract row records that the relay successor spawn is retired and the successor is reached only by a launcher exporting NOMARK_BRIEF_PATH by hand
+  - where: .claude/skills/relay/adapters/chat.md
+    symbol: "## Spawn behaviour — **there is no spawn**"
+    does: states the missing claude.ai primitive and substitutes a paste-in resume prompt plus a downloadable bundle
+  - where: scripts/relay-brief-writer.cjs
+    symbol: determineSpawnMechanism
+    does: labels the brief's `relay.preferred_mechanism` — every branch returns `cli_spawn` and only `reason` differs, and the notifier hook logs that label rather than acting on it, so nothing spawns

@@ -1,0 +1,17 @@
+NOMARK Method
+Copyright 2026 NOMARK
+
+This product includes software developed at NOMARK (https://www.nomark.ai).
+
+This product includes material derived from the following projects, each
+redistributed under the MIT License with attribution:
+
+  - mattpocock/skills — Copyright (c) 2026 Matt Pocock
+    https://github.com/mattpocock/skills
+  - DietrichGebert/ponytail — Copyright (c) 2026 DietrichGebert
+    https://github.com/DietrichGebert/ponytail
+  - cookiy-ai/user-research-skill — Copyright (c) 2026 Cookiy AI
+    https://github.com/cookiy-ai/user-research-skill
+
+The per-skill derivation trail and full upstream licence evidence are recorded
+in ATTRIBUTION.md, the human-readable roll-up of this file.

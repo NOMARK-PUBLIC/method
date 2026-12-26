@@ -1,0 +1,303 @@
+#!/usr/bin/env python3
+"""knight — one shim, driven entirely by knight.yml.
+
+Every hook event routes here:   knight hook <EventName>
+stdin  = hook input JSON from the harness
+stdout = hook output JSON (the contract below)
+
+Hook output contract (verified against the harness zod schema):
+  {"continue": bool, "stopReason": str, "decision": "block", "reason": str,
+   "systemMessage": str, "suppressOutput": bool,
+   "hookSpecificOutput": {"hookEventName": <Event>, "additionalContext": str, ...}}
+"""
+import json, os, re, subprocess, sys, pathlib, hashlib
+
+ROOT = pathlib.Path(
+    os.environ.get("KNIGHT_ROOT")
+    or os.environ.get("CLAUDE_PROJECT_DIR")
+    or os.environ.get("CLAUDE_SKILL_DIR")
+    or "."
+).resolve()
+STATE = pathlib.Path(os.environ.get("TMPDIR", "/tmp")) / "knight-state"
+SPEC_DIR = None  # home of the loaded knight.yml — exit checks run from here
+
+# Attempts the exit gate may spend on ITS OWN failure before giving up and
+# escalating. The spec's max_iterations governs failing checks; it is
+# unreadable by definition when the shim itself is the thing that broke.
+ERROR_MAX_ITERATIONS = 2
+
+# Tools that cannot mutate the repo, run a command, or reach the network. On an
+# infrastructure error — the spec could not be loaded at all, as opposed to a
+# policy rule matching — the gate abstains for these, so a session can still
+# read the code that explains its own failure. This concedes nothing: every
+# deny rule in knight.yml's `step` targets Bash, Write or Edit.
+DIAGNOSTIC_TOOLS = {"Read", "Glob", "Grep", "ToolSearch"}
+
+
+def load_spec():
+    """Load knight.yml (ROOT first, then cwd). No spec file → empty spec.
+
+    PyYAML is preferred but NOT required. A fresh container — cloud session, CI
+    runner, clean clone — has no site-packages, and this shim running before any
+    install is the normal case there, not an exotic one. When the parser is
+    absent we read knight.lock.json instead: the same spec, parsed at commit
+    time and committed beside knight.yml, so the fallback is json.loads and no
+    second YAML implementation exists to disagree with the first about what the
+    policy says.
+
+    The digest is the safety property. A lock that does not match the knight.yml
+    bytes on disk is refused rather than obeyed, so editing the policy without
+    regenerating cannot quietly run the old rules.
+    """
+    global SPEC_DIR
+    for p in (ROOT / "knight.yml", pathlib.Path.cwd() / "knight.yml"):
+        if not p.exists():
+            continue
+        SPEC_DIR = p.parent
+        raw = p.read_text()
+        try:
+            import yaml
+        except ImportError:
+            yaml = None
+        if yaml is not None:
+            return yaml.safe_load(raw) or {}
+
+        lock = p.parent / "knight.lock.json"
+        if not lock.exists():
+            raise RuntimeError(
+                f"PyYAML unavailable and no knight.lock.json beside {p.name} — "
+                f"run 'node scripts/knight-lock.cjs write' and commit it")
+        try:
+            data = json.loads(lock.read_text())
+        except ValueError as e:
+            raise RuntimeError(
+                f"PyYAML unavailable and knight.lock.json is not valid JSON: {e}")
+        actual = hashlib.sha256(raw.encode("utf-8")).hexdigest()
+        if data.get("sha256") != actual:
+            raise RuntimeError(
+                f"PyYAML unavailable and knight.lock.json is stale "
+                f"(knight.yml sha256 {actual[:12]}… != locked "
+                f"{str(data.get('sha256'))[:12]}…) — "
+                f"run 'node scripts/knight-lock.cjs write'")
+        return data.get("spec") or {}
+    return {}
+
+
+def emit(obj):
+    json.dump(obj, sys.stdout)
+    sys.exit(0)
+
+
+def ctx(event, text, **extra):
+    """additionalContext is how you write into the model's head without a user turn."""
+    out = {"hookEventName": event, "additionalContext": text}
+    out.update(extra)
+    emit({"suppressOutput": True, "hookSpecificOutput": out})
+
+
+def sh(cmd, cwd=None, timeout=600):
+    p = subprocess.run(cmd, shell=True, capture_output=True, text=True,
+                       cwd=cwd or os.getcwd(), timeout=timeout)
+    return p.returncode, (p.stdout + p.stderr).strip()
+
+
+def dig(obj, path):
+    for k in path.split("."):
+        obj = (obj or {}).get(k) if isinstance(obj, dict) else None
+    return obj
+
+
+def iter_key(inp, event="Stop"):
+    # Keyed by event + agent so a SubagentStop chain can never reset or consume
+    # the main Stop chain's budget (the harness scopes stop_hook_active the
+    # same way — per event type).
+    agent = inp.get("agent_id", "main")
+    return STATE / f"{inp.get('session_id', 'anon')}.{event}.{agent}.iter"
+
+
+# ── ENTRY ────────────────────────────────────────────────────────────────────
+def on_entry(spec, inp, event):
+    parts = []
+    for item in spec.get("entry") or []:
+        if event == "UserPromptSubmit" and item.get("every_prompt") is not True:
+            continue
+        if "text" in item:
+            parts.append(item["text"].rstrip())
+        elif "run" in item:
+            rc, out = sh(item["run"])
+            if rc != 0 and item.get("on_error") == "ignore":
+                continue
+            label = item.get("as", item["run"])
+            parts.append(f"<{label}>\n{out}\n</{label}>")
+
+    extra = {}
+    if event == "SessionStart":
+        b = spec.get("breadth") or {}
+        # Breadth is advisory-by-injection: the harness reads effort from config,
+        # but the standing workflow opt-in and budget are prompt-level contracts.
+        notes = []
+        if b.get("workflows"):
+            notes.append(f"Dynamic workflows are authorised for this session "
+                         f"(size guideline: {b.get('size', 'medium')}). Use the Workflow "
+                         f"tool for any substantive multi-part task.")
+        if b.get("budget"):
+            notes.append(f"Turn token target: +{b['budget']}. Scale depth to it.")
+        if notes:
+            parts.append("<knight-breadth>\n" + "\n".join(notes) + "\n</knight-breadth>")
+        STATE.mkdir(parents=True, exist_ok=True)
+        # Clear every event/agent iteration counter for this session.
+        for f in STATE.glob(f"{inp.get('session_id', 'anon')}.*.iter"):
+            f.unlink(missing_ok=True)
+
+    ctx(event, "\n\n".join(parts) if parts else "", **extra)
+
+
+# ── STEP ─────────────────────────────────────────────────────────────────────
+def on_pretool(spec, inp):
+    name = inp.get("tool_name", "")
+    for rule in spec.get("step") or []:
+        if rule.get("event") != "PreToolUse":
+            continue
+        if not re.fullmatch(rule.get("match", ".*"), name):
+            continue
+        field = rule.get("field")
+        hay = dig(inp, field) if field else json.dumps(inp.get("tool_input") or {})
+        if hay and re.search(rule["deny_when"], str(hay)):
+            emit({"hookSpecificOutput": {
+                "hookEventName": "PreToolUse",
+                "permissionDecision": "deny",
+                "permissionDecisionReason": rule.get("reason", "Blocked by knight.yml."),
+            }})
+    emit({})
+
+
+def on_posttool(spec, inp):
+    name = inp.get("tool_name", "")
+    fp = dig(inp, "tool_input.file_path") or ""
+    parts = []
+    for rule in spec.get("step") or []:
+        if rule.get("event") != "PostToolUse" or "run" not in rule:
+            continue
+        if not re.fullmatch(rule.get("match", ".*"), name):
+            continue
+        rc, out = sh(rule["run"].format(file=fp))
+        if rc != 0 and rule.get("on_error") != "inject":
+            continue
+        if out:
+            label = rule.get("as", rule["run"])
+            parts.append(f"<{label}>\n{out}\n</{label}>")
+    ctx("PostToolUse", "\n\n".join(parts))
+
+
+# ── EXIT — the convergence gate ──────────────────────────────────────────────
+def on_stop(spec, inp, event="Stop"):
+    ex = spec.get("exit") or {}
+    checks = ex.get("checks") or []
+    if not checks:
+        emit({})
+
+    # Own iteration counter, keyed per event + agent (see iter_key). The harness's
+    # stop_hook_active flag only says "a Stop hook already blocked once"; the
+    # counter is what enforces max_iterations.
+    STATE.mkdir(parents=True, exist_ok=True)
+    kf = iter_key(inp, event)
+    n = int(kf.read_text()) if kf.exists() else 0
+
+    if n >= int(ex.get("max_iterations", 6)):
+        kf.unlink(missing_ok=True)  # re-arm next turn; see knight-hook.cjs
+        emit({"systemMessage": f"knight: exit gate gave up after {n} iterations — "
+                               f"checks still failing. Write a BLOCKED entry to "
+                               f"progress.md (failing check + last output) and "
+                               f"escalate to the owner (CHARTER Art. II)."})
+
+    failed = []
+    for c in checks:
+        try:
+            rc, out = sh(c["run"], cwd=SPEC_DIR)
+        except subprocess.TimeoutExpired:
+            rc, out = 1, f"check timed out after 600s: {c['run']}"
+        if rc != 0:
+            failed.append((c, out))
+
+    if not failed:
+        kf.unlink(missing_ok=True)
+        emit({"systemMessage": f"knight: all {len(checks)} exit checks green."})
+
+    kf.write_text(str(n + 1))
+    body = [f"knight exit gate — {len(failed)} of {len(checks)} checks failing "
+            f"(attempt {n + 1}/{ex.get('max_iterations', 6)}). "
+            f"You may not finish until these pass.\n"]
+    for c, out in failed:
+        body.append(f"── {c['id']} ──\n$ {c['run']}\n{out[:4000]}\n\n"
+                    f"Required: {c.get('remedy', 'Make this check pass.')}\n")
+    emit({"decision": "block", "reason": "\n".join(body)})
+
+
+ROUTES = {
+    "SessionStart": lambda s, i: on_entry(s, i, "SessionStart"),
+    "UserPromptSubmit": lambda s, i: on_entry(s, i, "UserPromptSubmit"),
+    "PreToolUse": on_pretool,
+    "PostToolUse": on_posttool,
+    "Stop": on_stop,
+    "SubagentStop": lambda s, i: on_stop(s, i, "SubagentStop"),
+}
+
+if __name__ == "__main__":
+    event = sys.argv[2] if len(sys.argv) > 2 else "Stop"
+    try:
+        raw = sys.stdin.read()
+        inp = json.loads(raw) if raw.strip() else {}
+    except Exception:
+        inp = {}
+    try:
+        ROUTES.get(event, lambda s, i: emit({}))(load_spec(), inp)
+    except Exception as e:
+        # Gate events fail CLOSED: a broken spec or crashing shim must not
+        # silently disarm the deny rules or the convergence gate (CHARTER
+        # Art. II — a guard that fails open is no guard). Context-injection
+        # events fail soft; blocking SessionStart would wedge every session.
+        #
+        # Failing closed must still be RECOVERABLE, or the guard becomes the
+        # outage: read-only tools are exempt from the infrastructure deny, and
+        # the exit gate's error path spends a bounded budget then escalates.
+        # Neither weakens a policy deny from knight.yml.
+        if event in ("PreToolUse",):
+            if inp.get("tool_name") in DIAGNOSTIC_TOOLS:
+                emit({"systemMessage": f"knight hook error ({inp.get('tool_name')} "
+                                       f"allowed to diagnose): {e}. Bash/Write/Edit "
+                                       f"stay denied until this is fixed."})
+            emit({"hookSpecificOutput": {
+                "hookEventName": "PreToolUse",
+                "permissionDecision": "deny",
+                "permissionDecisionReason": f"knight hook error — failing closed: {e}",
+            }})
+        if event in ("Stop", "SubagentStop"):
+            # Bounded. Returning `block` without touching the iteration counter
+            # blocks the turn forever — the session can neither act nor report
+            # why. If the counter cannot be persisted we escalate immediately,
+            # since an un-incrementable counter IS the unbounded loop.
+            attempt = None
+            try:
+                STATE.mkdir(parents=True, exist_ok=True)
+                kf = iter_key(inp, event)
+                try:
+                    n = int(kf.read_text()) if kf.exists() else 0
+                except ValueError:
+                    n = 0
+                kf.write_text(str(n + 1))
+                attempt = n + 1
+            except Exception:
+                attempt = None
+            if attempt is None or attempt >= ERROR_MAX_ITERATIONS:
+                emit({"systemMessage": f"knight exit gate errored ({event}) and gave "
+                                       f"up after {attempt or 0} attempt(s): {e}. Turn "
+                                       f"is NOT gated — report this to the owner and "
+                                       f"write a BLOCKED entry to progress.md."})
+            emit({"decision": "block",
+                  "reason": f"knight exit gate errored ({event}), attempt "
+                            f"{attempt}/{ERROR_MAX_ITERATIONS}: {e}. The gate "
+                            f"fails closed — fix knight.yml / the shim (or "
+                            f"regenerate knight.lock.json) before ending the turn. "
+                            f"If genuinely stuck, write a BLOCKED entry to "
+                            f"progress.md and escalate."})
+        emit({"systemMessage": f"knight hook error ({event}): {e}"})

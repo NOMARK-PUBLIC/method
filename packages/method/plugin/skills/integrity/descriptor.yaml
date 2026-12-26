@@ -1,0 +1,61 @@
+skill: integrity
+architecture: |-
+  A claim-submission runtime that removes the agent's ability to assert a result. The agent
+  submits only a statement plus, per atom, a binding naming which manifest-registered tool
+  verifies it and with what arguments; the schema's additionalProperties false at every
+  level means there is no field in which an evidence, status or verified value could be
+  typed. The runtime then executes those bindings itself, builds the EvidenceRecord, and
+  runs a fixed ladder of deterministic gates — g1 provenance, g2 freshness, g3 completeness,
+  g4 adversarial, g5 chain, g6 signed-off — starting from DENY, so a timeout, an off-manifest
+  tool, a schema rejection or an exception is terminal rather than a silent pass. An ALLOW
+  is only valid if a split verifier running as a separate process countersigns it with an
+  ed25519 key the builder does not hold. Records are hash-linked into a chain and anchored
+  to an external witness log and/or a portfolio git commit, and a session-end audit
+  cross-checks ledger against witness to catch a rewound history. Conformance vectors living
+  outside the runtime grade it.
+features:
+  - >-
+    Structural rather than procedural — the guarantee is a schema shape (no result field)
+    and a separate signing key, not a prose instruction the agent could reason around.
+  - >-
+    Fail-closed by construction; the verdict starts at DENY and every abnormal path (timeout,
+    unknown tool, invalid schema, raised exception) is terminal.
+  - >-
+    Tools are hash-pinned into a capability manifest, so a tool whose bytes drift from its
+    registered digest cannot be invoked until the manifest is deliberately rebuilt.
+  - >-
+    Anchoring shifts the trust assumption from "the storage holder is honest" to "the
+    storage holder and an independent witness do not collude", with an explicit caveat that
+    a repo-local countersignature is unforgeable but still not third-party attestation.
+implementation:
+  - where: packages/method/chains/integrity/schemas/claim_submission.schema.json
+    symbol: additionalProperties
+    does: >-
+      Is the load-bearing guard — set false at every level so the submission can carry only
+      claim_id, claim_type, statement and atoms with tool/args bindings, making it
+      structurally impossible for the agent to type a result.
+  - where: packages/method/chains/integrity/runtime/integrity.py
+    symbol: evaluate
+    does: >-
+      Is the top-level pipeline — execute_binding runs each atom's tool, the g1 through g6
+      gate functions decide, hash_record and append_chain link the record into the ledger.
+  - where: packages/method/chains/integrity/runtime/integrity.py
+    symbol: g6_signed_off
+    does: >-
+      Rejects any ALLOW that lacks a validating verifier ed25519 signature, which is what a
+      rogue builder cannot forge; run_split_verifier is how that signature is obtained.
+  - where: packages/method/chains/integrity/verifier/verify.py
+    symbol: verify
+    does: >-
+      Is the split verifier itself, running as a separate process with its own private key
+      and emitting the signed verdict payload that g6 checks.
+  - where: packages/method/chains/integrity/runtime/anchor.py
+    symbol: LocalWitnessAnchor
+    does: >-
+      Writes the hash-linked witness log, with audit cross-checking chain against anchor so
+      a rewound or truncated history is detected rather than trusted.
+  - where: packages/method/chains/integrity/manifest.json
+    symbol: hash
+    does: >-
+      Is the closed capability set — each entry pins a tool id and entry path to a sha256 of
+      its bytes, which load_manifest enforces before any binding may invoke it.

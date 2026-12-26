@@ -1,0 +1,31 @@
+skill: wave
+architecture: |-
+  A lightweight parent/controller that drives one owner goal wide across N concurrent worktree-isolated
+  child agents through eleven scripted phases — goal acceptance, decomposition into a topologically levelled
+  DAG with disjoint same-wave file claims, an owner approval gate bound to the DAG hash, authorization,
+  worktree provisioning, fan-out, control plus trust gate, partial-failure handling, a dedicated merge child,
+  a non-skippable goal gate, and report plus cleanup. The load-bearing invariant is the Context Firewall —
+  the parent ingests only allowlisted bounded artifacts (status heartbeats, report.json, trust.json,
+  evidence files, git exit codes) and never a child transcript, so it never compacts. Fan-out runs solely on
+  the in-harness Workflow substrate, where schema-bounded agent returns are themselves the firewall.
+features:
+  - The Context Firewall is falsifiable rather than aspirational — a runtime guard patches every read entry point and throws FIREWALL BREACH on a non-allowlisted child read, with a single blessed classify-then-read accessor.
+  - A structurally non-skippable goal gate — no flag or autonomy mode bypasses it, and a run is goal-achieved only with a PASS gate record on the integrated tree.
+  - Trust oversight is separated from output verification (F-059) — a bounded S0-S4 verdict crosses the worktree boundary, and a breach at or above threshold flips the run to TRUST-BLOCKED, halting convergence exactly like a BLOCKED unit.
+  - Convergence runs in a dedicated merge child that independently re-verifies each unit and invokes the cross-model enforcer, so accepting a child's own DONE is an anti-collusion breach rather than a shortcut.
+implementation:
+  - where: scripts/wave-firewall-assert.cjs
+    symbol: installFullFirewallGuard
+    does: Installs the read guard across string and fd readFileSync, promises.readFile, createReadStream and reader subprocesses, throwing on any non-allowlisted child read for the whole control loop.
+  - where: scripts/wave-control.cjs
+    symbol: auditedRead
+    does: The single blessed accessor for child data — classifies the path against the allowlist before reading, and logs the read so the parent's reads-log stays provably 100% allowlisted.
+  - where: scripts/wave-decompose.cjs
+    symbol: computeWaves
+    does: Topologically levels the units into execution waves and, alongside checkDisjoint and validateUnits, enforces that same-wave units claim disjoint file paths.
+  - where: scripts/wave-workflow.cjs
+    symbol: generateWorkflowScript
+    does: Converts dag.json into the Workflow script that is the sole production fan-out path — one worktree-isolated schema-bound agent per unit, one parallel barrier per topo wave, with halt, trust and gate governance inlined.
+  - where: scripts/wave-goal-gate.cjs
+    symbol: runGoalGate
+    does: Runs the mandatory goal-level gate on the integrated tree and refuses to run on partial state or an unresolved integrity breach, which is what makes the gate structurally non-skippable.

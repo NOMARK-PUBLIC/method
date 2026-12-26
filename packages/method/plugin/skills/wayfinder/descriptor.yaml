@@ -1,0 +1,31 @@
+skill: wayfinder
+architecture: |-
+  Charts work too big for one session as a shared map on the repo's issue tracker — one map issue labelled
+  wayfinder:map, holding a Destination, Notes, Decisions so far, Not yet specified, and Out of scope, with
+  its decision tickets as child issues. The map is an index, never a store: a decision lives in exactly one
+  place, its ticket, and the map only gists and links. Two modes drive it. Charting names the destination via
+  a Grill Mode session, maps the frontier breadth-first, creates the map, creates only the tickets that can
+  be stated sharply now and wires blocking edges in a second pass, then fires research sub-agents. Working
+  the map loads the low-resolution view, claims one frontier ticket by assignment before any work, resolves
+  it, records the answer as a resolution comment, closes it, and graduates newly-specifiable fog.
+features:
+  - Fog of war as a first-class section — the test for ticket versus Not-yet-specified is whether the question can be stated precisely now, not whether it can be answered, and fog is deliberately never pre-sliced.
+  - Out of scope is separated from fog by scope rather than sharpness; it never graduates, stays out of Decisions so far, and a mis-scoped ticket is closed with a one-line reason rather than resolved.
+  - Every ticket is typed HITL or AFK, and the agent may never stand in for the human's side of a HITL ticket — a grilling agent answering its own questions is fabricated evidence.
+  - Claim-before-work via tracker assignment plus native blocking relationships makes the frontier visible in the tracker UI and lets concurrent sessions run unblocked tickets in parallel safely.
+implementation:
+  - where: .claude/skills/wayfinder/SKILL.md
+    symbol: "### The map body"
+    does: Defines the five map sections (Destination, Notes, Decisions so far, Not yet specified, Out of scope) and the rule that open tickets are found by query rather than listed.
+  - where: .claude/skills/wayfinder/SKILL.md
+    symbol: "## Ticket types"
+    does: Specifies research, prototype, grilling and task tickets, their HITL/AFK split, and which skill resolves each — including the /allocate requirement before forking a research sub-agent.
+  - where: .claude/skills/wayfinder/SKILL.md
+    symbol: "## Fog of war"
+    does: Sets the deliberate-incompleteness discipline and the sharpness test that decides whether something becomes a ticket or stays in Not yet specified.
+  - where: .claude/skills/wayfinder/SKILL.md
+    symbol: "### Work through the map"
+    does: The five-step per-session loop — load the map, claim one ticket, resolve, record a resolution comment and close, then graduate fog — with the one-ticket-per-session limit.
+  - where: .claude/skills/brainstorming/SKILL.md
+    symbol: "## Grill Mode"
+    does: Supplies the Grill Mode conversation this skill delegates to for naming the destination, mapping the frontier, and resolving grilling tickets.

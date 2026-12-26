@@ -1,0 +1,36 @@
+skill: tdd
+architecture: |-
+  Red-green-refactor sliced vertically. A planning step fixes the interface and the behaviours worth
+  testing with the owner, then each behaviour runs its own full cycle — one failing test, watched to fail
+  for the right reason, then the minimum code to pass, then refactoring under a green suite one change at
+  a time. Each cycle names a gate the test runner must satisfy before the next step is allowed. The skill
+  also states exactly which parts of that discipline are mechanically enforced and which are on honour.
+features:
+  - >-
+    It audits its own enforcement rather than claiming it — no hook blocks a source edit for skipping the
+    cycle, and saying so is treated as the CHARTER-required posture over a false claim of a gate.
+  - >-
+    Horizontal slicing is explicitly forbidden; writing every test then every implementation is named as
+    the thing that produces tests written against imagined behaviour.
+  - >-
+    The coverage number is labelled a self-held target with no reader in the repo, so an uncited "coverage
+    is fine" is flagged as an unevidenced claim.
+  - >-
+    A short closed list of cases may skip RED (typo, temporary debug log, configuration), which keeps the
+    rule absolute everywhere else.
+implementation:
+  - where: .claude/skills/tdd/SKILL.md
+    symbol: Vertical Slices, Not Horizontal
+    does: contrasts the horizontal and vertical orderings and names the first cycle the tracer bullet
+  - where: .claude/skills/tdd/SKILL.md
+    symbol: RED — Write a Failing Test
+    does: requires the runner to produce a failure, for the right reason, before any source modification
+  - where: .claude/skills/tdd/SKILL.md
+    symbol: REFACTOR — Improve Without Breaking
+    does: one improvement at a time, full suite after each, immediate revert on any break
+  - where: .claude/skills/tdd/SKILL.md
+    symbol: Testing Anti-Patterns
+    does: the eight-row table pairing each anti-pattern with why it fails and what to do instead
+  - where: .nomark/config/implementation-gates.json
+    symbol: changed-scope
+    does: the declared check a lifecycle stage names to run every gate whose scope matches what the session changed

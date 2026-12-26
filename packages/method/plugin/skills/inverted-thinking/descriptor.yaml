@@ -1,0 +1,63 @@
+skill: inverted-thinking
+architecture: |-
+  A pre-mortem run as CHARTER Article II pointed at the future. Step one writes the
+  obituary — five numbered standing hypotheses for how the work is already dead (a
+  fabricated reference, authored rather than observed evidence, a self-referential proof,
+  verification that stopped at the surface, familiarity substituting for proof) plus two or
+  three task-specific ones. Step two probes each hypothesis with a runnable check, never by
+  rereading one's own reasoning; each hypothesis has a prescribed probe, such as resolving
+  every external reference against disk or .nomark/resources.json, or pointing at the exact
+  command invocation that produced each cited result. Step three returns REFUTED, CONFIRMED
+  or OPEN per hypothesis, under a decision rule where any CONFIRMED means repair and
+  re-probe and any OPEN is blocking until probed or explicitly accepted. It runs silently
+  before any major claim and produces a report only when invoked or when a hypothesis
+  confirms. Hard-to-reverse decisions escalate to a fresh-context auditor given the artifact
+  and its acceptance criteria and nothing else. As a chain gate it emits a typed
+  gate-result JSON instead of prose.
+features:
+  - >-
+    Every verdict must be backed by a probe that ran — a hypothesis argued down in prose is
+    named as hypothesis 5 in action, and a verdict without a probe may not be emitted as
+    evidence.
+  - >-
+    OPEN is treated as blocking, not neutral — an unprobeable risk stays a risk until the
+    owner explicitly accepts it.
+  - >-
+    Escalation is contamination-controlled — the independent auditor receives the artifact
+    and its acceptance criteria only, never the primary agent's conclusion, confidence or
+    reasoning, and is briefed to find the failure rather than confirm the success.
+  - >-
+    Dual output mode — human-readable pre-mortem report when invoked directly, and a
+    schema-conforming typed gate emission when routed as a chain gate, where an unparseable
+    emission is itself a FAIL.
+implementation:
+  - where: .claude/skills/inverted-thinking/SKILL.md
+    symbol: "### 1. Write the obituary"
+    does: >-
+      Holds the numbered table of five standing hypotheses and maps each to its Article II
+      root — no confabulation, no fake data, memory is a hint, no false completion, and
+      evidence not resemblance.
+  - where: .claude/skills/inverted-thinking/SKILL.md
+    symbol: "### 2. Probe each hypothesis"
+    does: >-
+      Prescribes the concrete probe per hypothesis, including resolving every external
+      reference against disk, the resource graph or a CLI, and naming the session invocation
+      behind each cited result.
+  - where: .claude/skills/inverted-thinking/SKILL.md
+    symbol: "## Independent Audit (escalation)"
+    does: >-
+      Defines the four-step escalation — allocate the auditor via scripts/allocate.cjs and
+      pin the model, hand over artifact plus acceptance criteria only, brief for failure,
+      then reconcile every finding as fix, recorded trade-off or stated rejection, stopping
+      after three cycles.
+  - where: .claude/skills/inverted-thinking/SKILL.md
+    symbol: "## Chain Gate Duty"
+    does: >-
+      Maps hypothesis verdicts onto gate status (all REFUTED is PASS, any CONFIRMED or OPEN
+      is FAIL with the hypothesis number in reason) and states that this skill's judgment can
+      only tighten, never overrule, the mechanical floor in the gate's control file.
+  - where: .nomark/resources.json
+    symbol: nodes
+    does: >-
+      Is the verified-resource list hypothesis 1's probe resolves external references
+      against, so a resource name written from memory is caught before the claim is made.

@@ -1,0 +1,7 @@
+{
+  "name": "nomark-method-secure-runtime",
+  "private": true,
+  "dependencies": {
+    "@nomark-ai/secure": "0.1.0"
+  }
+}

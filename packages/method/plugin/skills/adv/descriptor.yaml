@@ -1,0 +1,31 @@
+skill: adv
+architecture: |-
+  A four-phase runtime verification pipeline that treats written acceptance criteria as executable test
+  definitions. Extract parses the SOLUTION.md Feature Registry plus tasks/prd-*.md stories into a structured
+  test plan, classifying every criterion as CLI / API / UI / Data / Manual by keyword heuristic and assigning
+  positional stable IDs. Pre-Flight gates on spec-chain traceability, detects the app stack from manifest
+  files and brings the app up. Execute runs criteria cheapest-first, driving commands, HTTP requests,
+  agent-browser accessibility snapshots or DB queries, writing an evidence file per criterion. Report emits
+  verdicts plus a delta against the prior run, and Remediate converts every FAIL into an atomic /build story.
+  All state lives under .adv/ so runs are resumable and diffable.
+features:
+  - "Criterion classification with an explicit automatability preference order (CLI > API > Data > UI > Manual), plus an UNVERIFIABLE bucket that hands back a suggested spec rewrite instead of a false verdict."
+  - "Evidence is mandatory per verdict and is SHA-256 hashed into an SLSA-inspired attestation.json whose gate.passed is true only when the FAIL count is zero — DEGRADED, UNVERIFIABLE and SKIPPED are reported but never block."
+  - "Traceability gate — a missing SOLUTION.md aborts ADV and triggers /audit to establish a baseline first, so verification can never run against an inferred spec."
+  - "emit-tests transpiles the plan into runnable CI artefacts — Jest files for CLI/API/Data criteria and standalone agent-browser bash scripts for UI criteria, each test named with its criterion ID."
+implementation:
+  - where: packages/method/nomark_v2/code/claude-harness/skills/adv/SKILL.md
+    symbol: "## Phase 1: Extract"
+    does: Parses the spec chain into .adv/test-plan.json plus a human-readable test-plan.md, classifying and ID-ing every acceptance criterion.
+  - where: packages/method/nomark_v2/code/claude-harness/skills/adv/SKILL.md
+    symbol: "## Phase 2: Pre-Flight and Execute"
+    does: Runs the traceability gate and stack detection table, then executes the per-type verification strategies and writes .adv/evidence/ plus .adv/state.json.
+  - where: packages/method/nomark_v2/code/claude-harness/skills/adv/SKILL.md
+    symbol: "## Phase 3: Report"
+    does: Emits .adv/report.json and report.md with per-criterion verdicts and a regressions/improvements/new delta against the date-suffixed previous run.
+  - where: packages/method/nomark_v2/code/claude-harness/skills/adv/references/05-phase-4-remediate.md
+    symbol: "# Phase 4: Remediate"
+    does: Turns FAIL and DEGRADED verdicts into priority-classified ADV-REM stories whose done-when is a re-run of the same criterion.
+  - where: packages/method/nomark_v2/code/claude-harness/skills/adv/references/06-ci-attestation.md
+    symbol: "# CI Attestation"
+    does: Defines the attestation.json envelope, evidence hashing, and the strict gate logic CI consumes as its go/no-go signal.

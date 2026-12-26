@@ -1,0 +1,44 @@
+skill: knight
+architecture: |-
+  A declarative control plane whose SKILL.md carries almost no instructions — it only wires six
+  Claude Code hook events to a shim binary. All behaviour lives in knight.yml's four sections:
+  breadth (session effort, workflow opt-in, token budget), entry (commands whose output is injected
+  as additionalContext at session start), step (PreToolUse regex denials and PostToolUse injection),
+  and exit (a convergence predicate whose checks must all pass before the turn is allowed to end,
+  bounded to two iterations). Two interchangeable shims — a portable python script and a node port —
+  read the same spec with verdicts held identical by a differential test.
+features:
+  - The exit gate makes CHARTER Article II mechanical rather than advisory - the Stop hook re-blocks
+    the turn while any check is red, and gives up after max_iterations rather than looping.
+  - Neither shim needs a YAML parser; on a bare container both fall back to knight.lock.json, a
+    committed pre-parsed spec that is refused unless its recorded sha256 matches knight.yml on disk.
+  - Policy is edited in knight.yml, never in the skill frontmatter, and knight.yml is itself in the
+    PreToolUse deny list so a gated session cannot disarm its own gate.
+  - Shim equivalence is enforced by a differential test that drives both CLIs on the same payloads,
+    with and without a YAML parser present.
+implementation:
+  - where: knight.yml
+    symbol: exit
+    does: >-
+      Holds the convergence predicate — max_iterations plus a checks list of id/run/remedy triples
+      that the Stop hook must see green before the turn can end.
+  - where: .claude/skills/knight/knight
+    symbol: on_stop
+    does: >-
+      The python shim's Stop/SubagentStop handler; runs the exit checks and returns a blocking
+      verdict carrying each failing check's remedy.
+  - where: .claude/hooks/knight-hook.cjs
+    symbol: loadSpec
+    does: >-
+      The node port's spec loader; prefers js-yaml, otherwise reads knight.lock.json and refuses it
+      when the recorded sha256 does not match the live knight.yml.
+  - where: scripts/knight-lock.cjs
+    symbol: write
+    does: >-
+      Regenerates knight.lock.json from knight.yml after any policy edit; the paired check function
+      is what CI runs to catch a stale lock on bare node.
+  - where: scripts/__tests__/knight-differential.test.cjs
+    symbol: 'NO parser: both shims read knight.lock.json'
+    does: >-
+      Drives the python and node shims through their CLIs on identical payloads and fails when their
+      verdicts diverge, including the no-parser and stale-lock paths.

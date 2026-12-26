@@ -1,0 +1,49 @@
+skill: git-worktrees
+architecture: |-
+  A full workspace lifecycle governed as five ordered gates rather than a pair of git commands —
+  placement, open, prove isolation, prove baseline, integrate, retire. Placement never invents a
+  second convention beside an existing worktree root, and a project-local root must be proven
+  invisible to git by `git check-ignore -q` before anything is created inside it, the exit code being
+  the evidence. Isolation is then proven rather than assumed, backed by a verifier that derives the
+  signal from git itself — a linked worktree's absolute git-dir differs from the common git-dir,
+  which works even for spawned workers that never inherit CLAUDE_PROJECT_DIR. A baseline verification
+  run precedes any edit so a pre-existing failure is recorded before it can be mistaken for one you
+  caused, integration ends with the verification command re-run on the target branch, and retirement
+  uses `git branch -d` so git itself confirms the work merged.
+features:
+  - Every step ends in an exit code, not a belief — the ignore probe, the isolation verifier, the
+    baseline run and the post-merge run are each treated as evidence-producing.
+  - Isolation detection is environment-independent, comparing the absolute git-dir against the common
+    git-dir with realpath so worktree checks hold for agents spawned without the project env var.
+  - >-
+    A worker spawned with `isolation: worktree` that fails the check is BLOCKED — falling back to the
+    primary repo is named as an Article XII breach rather than a workaround.
+  - Worktrees are treated as scaffolding with a retirement obligation; a stale one is drift the next
+    session will re-verify and get wrong.
+implementation:
+  - where: .claude/skills/git-worktrees/SKILL.md
+    symbol: "## Placement"
+    does: >-
+      The three placement rules and the mandatory `git check-ignore -q .worktrees/` probe that must
+      pass before anything is created in a project-local root.
+  - where: .claude/skills/git-worktrees/SKILL.md
+    symbol: "### Prove isolation"
+    does: >-
+      The pre-write checks — worktree list shows the path on the intended branch, status is clean,
+      and isolation-spawned workers must run the verifier before their first commit.
+  - where: scripts/verify-worktree-isolation.cjs
+    symbol: verifyIsolation
+    does: >-
+      Runs rev-parse for toplevel, absolute-git-dir, git-common-dir and branch, then derives the
+      linked-worktree signal by comparing the canonicalised git-dir against the common dir, returning
+      an isolated verdict with a reason.
+  - where: scripts/verify-worktree-isolation.cjs
+    symbol: DEFAULTS
+    does: >-
+      Holds the primary-repo resolution (CLAUDE_PROJECT_DIR then cwd) and the recognised branch
+      prefixes worktree-, worker/ and wave-, which cover the Workflow tool and /wave fan-out.
+  - where: .claude/skills/git-worktrees/SKILL.md
+    symbol: "### Retire"
+    does: >-
+      Removal only after the merge is verified on the target branch, using `git branch -d` rather
+      than -D so git confirms the work landed.

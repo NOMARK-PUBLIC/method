@@ -1,0 +1,34 @@
+skill: memory-recall
+architecture: |-
+  A retrieval agent that runs in a forked context, so its intermediate searching never reaches the main
+  session — only a curated summary does. It escalates through four layers in order, stopping as soon as
+  the question is answered: the structured index (tags, feature, decision refs), then a BM25 ranker over
+  the memory corpus with a documented grep fallback when the ranker returns null, then git history for
+  time-scoped questions, then captured session transcripts when the question is about a deliberation
+  rather than an outcome. The answer is emitted in a fixed what/when/context/status shape.
+features:
+  - >-
+    Fork isolation is the point — search noise stays out of the caller's context budget, which is what
+    lets it search broadly and still return one paragraph.
+  - Layered escalation with an explicit fallthrough contract — the ranker runs unconditionally with no corpus-size gate, and only a null result drops to grep, so degradation is defined rather than incidental.
+  - >-
+    A distinct transcript layer for deliberation history — the actual back-and-forth reasoning behind a
+    decision, not just the recorded outcome, with backfill entries flagged as metadata-only.
+  - "Explicit no-result behaviour: if nothing relevant exists it says so in one sentence rather than reconstructing a plausible past decision."
+implementation:
+  - where: .claude/skills/memory-recall/SKILL.md
+    symbol: "## Search Strategy (three layers)"
+    does: defines the four ordered layers, the ranker-then-grep fallthrough, and when to reach for transcripts
+  - where: scripts/memory-rank.cjs
+    symbol: rank
+    does: the BM25 ranker that returns scored node/source/snippet hits, or null on an empty or unusable corpus
+  - where: scripts/memory-rank.cjs
+    symbol: bm25
+    does: the scoring function behind the ranking, driven by the k1/b config the index was built with
+  - where: scripts/session-transcript.cjs
+    symbol: searchTranscripts
+    does: layer 4 search across session-meta topics and summary decisions, with full-text content fallback
+  - where: .claude/hooks/memory-session-end.sh
+    symbol: tags
+    does: >-
+      the hook that rebuilds the index's `tags` map from session frontmatter — the structured layer-1 surface matched against query terms before any text search runs

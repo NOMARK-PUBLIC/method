@@ -1,0 +1,35 @@
+skill: setup-engineering-skills
+architecture: |-
+  A prompt-driven, explicitly non-deterministic scaffold that supplies the three per-repo facts several NOMARK
+  engineering skills assume but cannot discover — where issues live, what triage labels are actually configured,
+  and where domain docs sit. It runs explore, present-and-ask, confirm, write, done in that fixed order. The
+  explore pass reads git remotes and the existing governance and docs files; the ask pass walks the owner through
+  three decisions one at a time, each opening with a plain-language explainer; only after a shown draft is
+  approved does it write an `## Agent skills` block plus three files under `docs/agents/`, seeded from templates
+  bundled in the skill folder.
+features:
+  - The order is the guarantee — it never writes before confirming, and it shows the exact block and file
+    contents for the owner to edit first.
+  - Which governance file it edits is decided by rule, not preference — CLAUDE.md if present, else AGENTS.md,
+    ask if neither; CHARTER.md and NOMARK.md are constitutional and never touched.
+  - Triage labels are mapped rather than imposed — the five canonical roles default to their own names but are
+    remapped to a repo's existing vocabulary so the triage skill applies real labels instead of creating
+    duplicates.
+  - Re-running is idempotent on the block — an existing `## Agent skills` section is updated in place rather
+    than appended to, and surrounding owner edits are preserved.
+implementation:
+  - where: .claude/skills/setup-engineering-skills/SKILL.md
+    symbol: "### 2. Present findings and ask"
+    does: the three sequential decision sections — issue tracker, triage label vocabulary, domain doc layout — each with its explainer and default posture
+  - where: .claude/skills/setup-engineering-skills/SKILL.md
+    symbol: "### 4. Write"
+    does: the file-selection rules, the `## Agent skills` block template, and which seed template maps to which tracker
+  - where: .claude/skills/setup-engineering-skills/triage-labels.md
+    symbol: Triage Labels
+    does: the seed mapping for the five canonical roles written to docs/agents/triage-labels.md
+  - where: .claude/skills/setup-engineering-skills/domain.md
+    symbol: "## Flag ADR conflicts"
+    does: the consumer rules seeded into docs/agents/domain.md, including glossary vocabulary and ADR conflict handling
+  - where: .claude/skills/setup-engineering-skills/issue-tracker-github.md
+    symbol: "## Governance note"
+    does: the GitHub seed template, including how a skill publishes to and fetches from the tracker

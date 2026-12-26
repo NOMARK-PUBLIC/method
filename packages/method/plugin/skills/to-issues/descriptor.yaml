@@ -1,0 +1,37 @@
+skill: to-issues
+architecture: |-
+  A five-step plan-to-tracker converter whose unit is the tracer-bullet vertical slice. Source material is
+  read (never reconstructed from memory), the codebase optionally explored for domain vocabulary, then the
+  plan is cut into thin slices that each cross every layer end-to-end and are demoable alone. Each slice
+  is labelled HITL or AFK and given its blockers, the whole breakdown is quizzed with the owner and
+  iterated until approved, and only then published — in dependency order, so every Blocked-by field can
+  cite an identifier the tracker actually returned.
+features:
+  - >-
+    Horizontal slices are forbidden outright, on the same grounds the kernel forbids "build auth system"
+    as a story — neither is independently verifiable nor demoable.
+  - >-
+    Every slice is typed HITL or AFK, which is an autonomy classification rather than a size one; AFK
+    slices are the ones a trusted agent may carry to DONE inside the project's trust gates.
+  - >-
+    Publishing is approval-gated and identifier-honest — nothing is created before the owner signs off,
+    and issue identifiers are never invented to fill a dependency field.
+  - >-
+    Every acceptance criterion must carry a mechanical done-when (runnable command, checkable path, or
+    exit-code condition); the verification command is written before the criterion.
+implementation:
+  - where: .claude/skills/to-issues/SKILL.md
+    symbol: "3. Draft vertical slices"
+    does: the vertical-slice rules and the HITL/AFK typing, preferring AFK where possible
+  - where: .claude/skills/to-issues/SKILL.md
+    symbol: "4. Quiz the user"
+    does: the per-slice presentation fields and the four questions iterated until the owner approves
+  - where: .claude/skills/to-issues/SKILL.md
+    symbol: "5. Publish the issues to the issue tracker"
+    does: dependency-ordered publishing, the triage label to apply, and the issue body template
+  - where: .nomark/config/model-allocation.json
+    symbol: rubric
+    does: the scoring rubric whose specification dimension penalises the vague criteria this skill forbids
+  - where: .claude/skills/triage/SKILL.md
+    symbol: Triage — Issue State Machine
+    does: holds the label vocabulary whose ready-for-agent role published slices are tagged with

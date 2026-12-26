@@ -1,0 +1,33 @@
+skill: simplify
+architecture: |-
+  A bounded, behaviour-preserving cleanup pass over recently changed code. Scope comes from the diff
+  (or progress.md), not from browsing the repo, so the blast radius is the work just done. Each file is
+  read against a fixed list of complexity smells — one-time-use abstractions, dead code, over-engineering,
+  duplication, tangled logic — and then the loop that makes it safe: one change at a time, tests run after
+  every single change, immediate revert on any break. The revert-on-red rule is what lets the pass be
+  aggressive without being risky; a simplification that cannot survive the suite is treated as unsafe
+  rather than debugged.
+features:
+  - >-
+    Correctness is enforced by construction, not by review — tests run after every individual change and a
+    break triggers revert rather than a fix attempt.
+  - >-
+    Explicitly scoped to subtraction — adding features, refactoring architecture, or changing public APIs
+    are all out of bounds, which is what separates it from a refactor.
+  - >-
+    It will not annotate code it did not touch — no comments, docstrings, or type annotations added to
+    untouched lines, so the diff stays reviewable as pure removal.
+  - Owner-invoked only; model invocation is disabled, so it never fires on its own mid-task.
+implementation:
+  - where: .claude/skills/simplify/SKILL.md
+    symbol: Process
+    does: the five-step loop from diff-scoped file identification through one-change-at-a-time with revert on test failure
+  - where: .claude/skills/simplify/SKILL.md
+    symbol: Rules
+    does: the four negative constraints plus the per-change test rule that keep the pass behaviour-preserving
+  - where: .claude/skills/simplify/SKILL.md
+    symbol: disable-model-invocation
+    does: frontmatter key set true, making this an owner-triggered pass rather than an autonomously chosen one
+  - where: .nomark/principles/least-code.md
+    symbol: The hard line — never simplify these away
+    does: the repo-level guard naming what a simplification pass may never trade away for fewer lines

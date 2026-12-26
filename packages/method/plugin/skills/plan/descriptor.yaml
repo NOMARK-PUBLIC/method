@@ -1,0 +1,33 @@
+skill: plan
+architecture: |-
+  A pre-code decomposition pass that turns a task into atomic, independently verifiable stories in
+  progress.md. It runs eight ordered steps — revalidate any existing plan against the working tree,
+  surface prior decisions from SOLUTION.md, memory and the progress decisions log, restate the task,
+  silently classify it as kind x size x risk, explore the codebase without editing, design the stories,
+  write them, then present for approval. The classification is what picks the story count tier and which
+  pre-build gates run; a bias toward merging rather than splitting keeps stories broad.
+features:
+  - >-
+    A recorded plan is treated as a hypothesis, not a fact — surviving stories are revalidated against the
+    working tree and marked STALE with a reason rather than deleted, preserving the audit trail.
+  - Story count is derived from the classification tier rather than gut feel, and a large item is planned only one phase deep.
+  - >-
+    Done-when conditions must be mechanical — a runnable command, checkable path or exit-code condition;
+    prose like "works" scores as a partial specification and is flagged downstream as unverifiable.
+  - Every Files path is verified against the working tree before being written, with new files marked as such under a verified parent, because a guessed path in a plan is guessed infrastructure.
+implementation:
+  - where: .claude/skills/plan/SKILL.md
+    symbol: "## Process"
+    does: the eight ordered steps from revalidating progress.md through to presenting the plan for approval
+  - where: .claude/skills/plan/SKILL.md
+    symbol: "### Sizing tiers"
+    does: maps the classification (trivial, bugfix, small, standard, large) onto an allowed story count
+  - where: .claude/skills/plan/SKILL.md
+    symbol: "### Merge before split"
+    does: the rule deciding when two candidate stories become one and when one becomes two
+  - where: .claude/skills/plan/SKILL.md
+    symbol: "### Calibration — GOOD / BAD"
+    does: worked good/bad pairs for titles, goals and done-when conditions
+  - where: .nomark/config/model-allocation.json
+    symbol: rubric
+    does: the specification axis that a vague done-when condition scores against, tying plan quality to delegation cost

@@ -1,0 +1,34 @@
+skill: mee-migrate
+architecture: |-
+  A one-way audit-then-compress pipeline over accumulated memory. Every entry is decomposed into line
+  items and sorted into exactly four classes (SIGNAL, CONTEXT, DEAD, GUARD), deduplicated twice — once
+  against the platform-provided userMemories block, once against existing [sig:*] ledger entries — then
+  SIGNAL items are extracted into typed MEE signal entries, CONTEXT items are compressed under a hard
+  size budget, and DEAD items are dropped. A full per-entry migration report is presented and the owner
+  must approve before anything is written; dry-run is the default on the first pass.
+features:
+  - >-
+    Four-way classification with an inviolable class — GUARD entries (hard factual corrections about the
+    owner) are never removed, never compressed, and outrank even the system-provided memory block.
+  - Double deduplication is what produces the token saving, not summarisation — anything already carried by userMemories or by an existing signal entry is classed DEAD because the meaning already persists elsewhere.
+  - >-
+    Never auto-executes and never fabricates — weights and accuracies with no supporting evidence fall
+    back to cold-start values rather than being invented, and conflicts against userMemories are flagged
+    for the owner instead of being silently resolved.
+  - Bounded output rather than best-effort — surviving context items are held under 100 characters each and capped at five total, ranked by relevance to current active work.
+implementation:
+  - where: .claude/skills/mee-migrate/SKILL.md
+    symbol: "## 2. Pipeline"
+    does: the read → classify → dedup → extract → compress → report → approve → execute → verify flow as an explicit diagram
+  - where: .claude/skills/mee-migrate/SKILL.md
+    symbol: "## 3. Classification Rules"
+    does: entry-level and line-item classification criteria for SIGNAL / CONTEXT / DEAD / GUARD, plus both deduplication rules
+  - where: .claude/skills/mee-migrate/SKILL.md
+    symbol: "## 7. Safety Rules"
+    does: the seven hard constraints — dry-run first, guards permanent, no fabricated signal data, full removal list, one migration per session
+  - where: scripts/mee-event.cjs
+    symbol: cmdWrite
+    does: the ledger write subcommand the migration calls to persist each extracted signal entry
+  - where: .nomark/schemas/mee-event.schema.json
+    symbol: MEE Signal Event
+    does: the schema every extracted signal is validated against before it enters the ledger

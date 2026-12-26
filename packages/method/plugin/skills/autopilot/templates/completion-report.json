@@ -1,0 +1,22 @@
+{
+  "$schema": "Completion report emitted by /autopilot Phase 4",
+  "feature": "",
+  "prd": "",
+  "status": "complete | partial | blocked",
+  "stories": {
+    "total": 0,
+    "done": 0,
+    "blocked": 0,
+    "blocked_ids": []
+  },
+  "evidence": "",
+  "commits": [],
+  "linear_issues": [],
+  "duration": {
+    "started_at": "",
+    "completed_at": "",
+    "stories_completed": 0
+  },
+  "blockers": [],
+  "next_steps": []
+}

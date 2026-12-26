@@ -1,0 +1,25 @@
+{
+  "name": "nomark-method-secure-runtime",
+  "lockfileVersion": 3,
+  "requires": true,
+  "packages": {
+    "": {
+      "name": "nomark-method-secure-runtime",
+      "dependencies": {
+        "@nomark-ai/secure": "0.1.0"
+      }
+    },
+    "node_modules/@nomark-ai/secure": {
+      "version": "0.1.0",
+      "resolved": "https://registry.npmjs.org/@nomark-ai/secure/-/secure-0.1.0.tgz",
+      "integrity": "sha512-CiBnjySKbeiY31V3RpIfVQejF7wccG7Bnch7Z9EKlZc10WxojOk03W5SdreUxdl4PyFdOi8XP2EGmdhOcRbLkA==",
+      "license": "Apache-2.0",
+      "bin": {
+        "nomark-secure": "dist/cli.js"
+      },
+      "engines": {
+        "node": ">=22"
+      }
+    }
+  }
+}

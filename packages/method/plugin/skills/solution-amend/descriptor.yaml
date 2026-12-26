@@ -1,0 +1,38 @@
+skill: solution-amend
+architecture: |-
+  A change-control procedure for the one part of the specification that is deliberately hard to move. It is
+  a seven-step gate — identify which fixed specification is in play, write the justification and the new
+  information that triggered it, run an impact analysis across dependent features, stories, code and
+  reversibility, present all four to the owner, then block on explicit approval before a single edit is
+  made. Only after approval are the specification table and the amendment log updated, so the change and its
+  rationale land together and the audit trail cannot drift from the document. Variable specifications are
+  routed around this entirely, since they are already flagged as evolving.
+features:
+  - >-
+    Approval is a hard stop, not a courtesy — the agent cannot proceed on an unanswered proposal, which is
+    what makes a specification "fixed" in practice.
+  - >-
+    Impact analysis is mandatory and four-dimensional, and reversibility is one of the dimensions, so an
+    irreversible amendment is visible before it is approved rather than after.
+  - >-
+    It distinguishes fixed from variable specifications, keeping the heavyweight path off changes that were
+    always expected to move.
+  - >-
+    Every applied amendment writes a dated log entry naming change, rationale and approving owner, so the
+    specification carries its own provenance.
+implementation:
+  - where: .claude/skills/solution-amend/SKILL.md
+    symbol: Process
+    does: the seven ordered steps from identification through owner confirmation to applying the change and logging it
+  - where: .claude/skills/solution-amend/SKILL.md
+    symbol: Rules
+    does: the prohibitions, the variable-specification carve-out, and the escalation when auth, schema or CI/CD is touched
+  - where: SOLUTION.md
+    symbol: Fixed Specifications
+    does: the locked table this skill exists to guard and is the only sanctioned way to edit
+  - where: SOLUTION.md
+    symbol: Amendment Log
+    does: the append-only record every approved amendment is written into
+  - where: CHARTER.md
+    symbol: II.7 — Humans Decide Architecture
+    does: the constitutional principle the owner-approval gate implements

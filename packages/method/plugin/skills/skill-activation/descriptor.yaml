@@ -1,0 +1,39 @@
+skill: skill-activation
+architecture: |-
+  A meta-skill with no task of its own — it is the dispatcher that decides which other skill runs. Two
+  halves. The first is a checklist the agent runs at every phase transition (what phase, what action,
+  which skills, load it), backed by a phase-to-skill chain across THINK/PLAN/BUILD/VERIFY/SHIP, a
+  trigger-to-skill lookup table, a catalogue of the rationalisations that precede skipping a skill, and a
+  six-level priority order that resolves collisions. The second is the orchestration engine, which reads
+  the same decision out of files instead of prose — each lifecycle stage declares an execution layer plus
+  optional enhancement and guarantee layers, entry/exit criteria that force a handoff artifact between
+  stages, and a routing verdict scored by the allocation rubric.
+features:
+  - >-
+    Every invocation is a three-slot composition — one execution layer, zero or more enhancement layers,
+    at most one guarantee layer — rather than a single skill call.
+  - >-
+    Stage handoff is validated, not assumed: the next stage injects a Pipeline Context block naming the
+    artifact it consumes and blocks completion when required fields are absent.
+  - >-
+    It names the specific thoughts that precede skipping a skill ("this is simple", "I'll test after"),
+    treating rationalisation as the detectable failure mode.
+  - >-
+    Its former JSON configuration trio was superseded by the lifecycle manifests and the allocation
+    rubric, so the routing verdict is now binding for delegation rather than advisory.
+implementation:
+  - where: .claude/skills/skill-activation/SKILL.md
+    symbol: The Lifecycle Skill Chain
+    does: maps each phase from THINK to SHIP onto the specific skills that must fire in it
+  - where: .claude/skills/skill-activation/SKILL.md
+    symbol: Context-Triggered Activation
+    does: the trigger-to-skill lookup that fires outside phase boundaries, such as a test failure routing to systematic-debugging
+  - where: .claude/skills/skill-activation/SKILL.md
+    symbol: Priority Order
+    does: the six-level tiebreak resolving which skill wins when several apply, with owner instruction above all
+  - where: .nomark/lifecycles/manifests/code.yaml
+    symbol: layers
+    does: the per-stage execution/enhancements/guarantee composition the orchestration engine selects from
+  - where: .nomark/lifecycles/manifests/code.yaml
+    symbol: entry_criteria
+    does: the artifact preconditions that make stage handoff checkable rather than narrative

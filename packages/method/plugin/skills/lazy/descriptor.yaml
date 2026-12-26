@@ -1,0 +1,45 @@
+skill: lazy
+architecture: |-
+  A persistent behavioural mode, not a one-shot command. Once triggered it stays active every
+  response until the owner says stop. Its core is a six-rung ladder evaluated before any keystroke —
+  does this need to exist, does stdlib cover it, does a native platform feature, does an
+  already-installed dependency, can it be one line, and only then the minimum that works — stopping
+  at the first rung that holds. Three intensity levels (lite, full, ultra) change how hard the
+  ladder is pushed. A hard line fences off what may never be simplified away, every deliberate
+  shortcut must leave a marked comment naming its ceiling and upgrade trigger, and non-trivial logic
+  must leave one runnable check behind.
+features:
+  - Ladder-as-reflex rather than research — two rungs that both work means take the higher one and
+    move on, because deliberation costs more than the code saved.
+  - A named hard line (validation at trust boundaries, error handling that prevents data loss,
+    security, accessibility, real-hardware calibration, anything explicitly requested) that intensity
+    never overrides.
+  - Output discipline — code first, then at most three lines saying what was skipped and when to add
+    it, on the reasoning that prose defending a simplification is complexity smuggled back in.
+  - An explicit honesty boundary forbidding per-repo savings claims, since the unbuilt version was
+    never written and has no baseline; only the counted /lazy-debt ledger is a real figure.
+implementation:
+  - where: .claude/skills/lazy/SKILL.md
+    symbol: "## The ladder"
+    does: >-
+      The six ordered rungs and the stop-at-first-hold rule that constitute the skill's decision
+      procedure.
+  - where: .claude/skills/lazy/SKILL.md
+    symbol: "## Intensity"
+    does: >-
+      Maps lite, full and ultra to concrete behavioural differences, with a worked cache example per
+      level.
+  - where: .claude/skills/lazy/SKILL.md
+    symbol: "## When NOT to be lazy"
+    does: >-
+      The hard line, plus the rule that non-trivial logic leaves exactly one runnable check behind.
+  - where: .nomark/principles/least-code.md
+    symbol: "## The hard line — never simplify these away"
+    does: >-
+      The canonical principle this skill enforces, so the ladder and its exceptions are single-sourced
+      rather than restated per skill.
+  - where: .nomark/principles/least-code.md
+    symbol: "## Deferral honesty — the simplification-debt marker"
+    does: >-
+      Defines the marker convention this skill must write for every deliberate shortcut, and names
+      /lazy-debt as its harvester.

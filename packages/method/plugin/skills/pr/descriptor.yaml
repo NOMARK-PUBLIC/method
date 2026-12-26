@@ -1,0 +1,22 @@
+skill: pr
+architecture: |-
+  A short, strictly ordered pull-request procedure whose first step is a gate rather than a write. It runs
+  /verify's full five-layer check, confirms a clean git tree, derives the PR title, summary and test plan from
+  the completed stories already recorded in progress.md rather than from the diff or from memory, then shells
+  out to `gh pr create` with a heredoc body and reports the resulting URL.
+features:
+  - Verification precedes description — the five-layer check is step 1, so a PR cannot be opened on unverified work.
+  - The PR body is sourced from progress.md's completed stories and their done conditions, which makes the
+    summary and the test plan traceable to recorded evidence instead of narrated after the fact.
+  - It is a thin, owner-invocable wrapper with model invocation disabled, so opening a PR stays a deliberate
+    act rather than something an agent drifts into.
+implementation:
+  - where: .claude/skills/pr/SKILL.md
+    symbol: Process
+    does: the five ordered steps from /verify through to reporting the PR URL
+  - where: .claude/skills/pr/SKILL.md
+    symbol: Format
+    does: the exact `gh pr create` heredoc with its Summary and Test plan sections
+  - where: .claude/skills/verify/SKILL.md
+    symbol: Verify — 5-Layer Verification
+    does: the check step 1 delegates to, including the Iron Law that gates a completion claim

@@ -1,0 +1,34 @@
+skill: memory
+architecture: |-
+  A git-native session memory store with three separated stores and one write path. Sessions are written
+  as dated markdown files carrying YAML frontmatter (feature, stories, decisions, tags, metrics); a
+  session-end hook parses that frontmatter to rebuild a search index; and the same save operation walks
+  the frontmatter plus progress.md to upsert nodes and edges into a traceability graph linking epic →
+  feature → story → session → commit → decision. Reads are subcommands over those three stores — a
+  two-layer query (index first, grep second), date-scoped views, and a graph walk.
+features:
+  - >-
+    Three stores with strictly separate jobs — memory answers why a thing was done, progress.md answers
+    what to do next, and the graph answers how everything connects; duplicating progress.md content into
+    memory is explicitly disallowed.
+  - Frontmatter is load-bearing, not decoration — the index is rebuilt from it by hook, so a save without frontmatter is invisible to search.
+  - Graph writes are idempotent by construction — nodes are keyed by ID and updated in place, edges are deduplicated on the (from, to, rel) tuple, so re-saving a session cannot fan out duplicates.
+  - Structured session metrics (exchanges, stories completed/blocked, verification passes/failures, files modified, auto-clears) are captured per session rather than prose-only summaries.
+implementation:
+  - where: .claude/skills/memory/SKILL.md
+    symbol: "## Memory File Format"
+    does: defines the YAML frontmatter contract the index rebuild depends on, including the metrics block
+  - where: .claude/skills/memory/SKILL.md
+    symbol: "## Graph Updates"
+    does: the six-step upsert applied to graph.json on every save, plus the idempotency rule
+  - where: scripts/solution-graph.cjs
+    symbol: nodes
+    does: >-
+      builds the `nodes` map of the traceability graph this skill writes — epic, feature, story, session, commit and decision nodes joined by typed edges
+  - where: .claude/hooks/memory-session-end.sh
+    symbol: decisions
+    does: >-
+      the hook that rebuilds the search index from session frontmatter, collecting the `decisions` entries the query subcommand reads before falling back to full-text grep
+  - where: .claude/skills/memory/SKILL.md
+    symbol: "## Subcommands"
+    does: the read/write surface — save, the two-layer query, today, since, list, and the graph walk

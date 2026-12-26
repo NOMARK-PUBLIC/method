@@ -1,0 +1,30 @@
+skill: brief
+architecture: |-
+  A read-only session-orientation reducer. Instead of the agent opening four state files at session start, it
+  reads five sources in a fixed order — progress.md for the IN PROGRESS or next TODO story, tasks/lessons.md
+  for the three most relevant correction rules, the newest .nomark/memory/ entry for its "Next Session"
+  handoff, the BLOCKED stories to test whether their external blockers have since resolved, and
+  .nomark/graph.json for position in the traceability chain — and collapses them into one under-40-line
+  briefing with a fixed shape (You Are Here, Context, Watch Out For, a status-count table, Unblocked, Quick
+  Actions). Sections whose source is missing are dropped rather than stubbed, and nothing is ever written.
+features:
+  - "Strictly read-only and length-capped — it never modifies a file and never exceeds 40 lines, because it is a glance rather than a report."
+  - "Carries forward the previous session's own handoff — the most recent memory entry's Next Session block is surfaced verbatim as what past-you wanted future-you to know."
+  - "Actively re-tests BLOCKED stories for resolved external dependencies rather than reprinting them as blocked."
+  - "Degrades section by section — no memory files drops Context, no lessons drops Watch Out For, no progress.md redirects to /plan or /init; the Quick Actions footer always renders."
+implementation:
+  - where: packages/method/nomark_v2/code/claude-harness/skills/brief/SKILL.md
+    symbol: "## Process"
+    does: The fixed five-source read order (progress.md, lessons, newest memory entry, blocked stories, graph.json).
+  - where: packages/method/nomark_v2/code/claude-harness/skills/brief/SKILL.md
+    symbol: "## Output Format"
+    does: Fixes the briefing template — You Are Here, Context, Watch Out For, the DONE/IN PROGRESS/TODO/BLOCKED count table, Unblocked, Quick Actions.
+  - where: packages/method/nomark_v2/code/claude-harness/skills/brief/SKILL.md
+    symbol: "## Rules"
+    does: Enforces read-only, the 40-line cap, the graceful-degradation rules and the always-present footer.
+  - where: progress.md
+    symbol: "## Current state"
+    does: The active work-state section brief reads to fill You Are Here with the exact current state rather than a paraphrase.
+  - where: tasks/lessons.md
+    symbol: "### LES-001"
+    does: First entry in the correction-rule ledger whose LES- entries supply the Watch Out For section.

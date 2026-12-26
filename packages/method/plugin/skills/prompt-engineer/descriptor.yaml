@@ -1,0 +1,35 @@
+skill: prompt-engineer
+architecture: |-
+  Two levels sharing one premise — that most breaches are handoff defects. Level 1 (`/refine`) sits at five
+  named handoff points from owner-to-brainstorming through builder-to-verifier, bypasses already-structured
+  input, extracts what is clear, flags what is missing, asks at most three questions per round, and emits a
+  handoff-specific artifact (brief, testable criteria, validation report, story check, evidence verdict).
+  Level 2 (`/optimise`) runs the other direction — it reads breach events from the trust graph, groups them by
+  category, traces each recurring category back to the skill instruction that should have prevented it, and
+  proposes wording changes the owner must approve.
+features:
+  - It is a gate, not an assistant — /refine can block a handoff and emits briefs and reports, where /amplify
+    only produces a better prompt and can never block; the two couple at H1 only.
+  - Acceptance criteria are classified rather than judged loosely, into PASS, WEAK, VAGUE and MISSING, each
+    with a defined remedy, and the anti-patterns forbid inventing a verification command or weakening an AC
+    to make it verifiable.
+  - The optimiser closes the loop the social contract opens — detection becomes prevention by editing the
+    instruction that failed, with evidence and a confidence level attached to every proposal.
+  - Refinements are never self-applied; they travel a trust-gated ladder from ephemeral to pending to proven
+    to trusted, with demotion on recurrence and owner approval at every promotion.
+implementation:
+  - where: .claude/skills/prompt-engineer/SKILL.md
+    symbol: Handoff Points
+    does: the H1-H5 table naming each handoff's input and what refinement produces there
+  - where: .claude/skills/prompt-engineer/SKILL.md
+    symbol: AC Classification
+    does: the PASS / WEAK / VAGUE / MISSING taxonomy and the action each class triggers
+  - where: .claude/skills/prompt-engineer/SKILL.md
+    symbol: "`/optimise` Protocol"
+    does: the seven-step trace from trust-graph breach events to a proposed skill wording change
+  - where: .claude/skills/prompt-engineer/SKILL.md
+    symbol: Graduation Lifecycle
+    does: the stage table, tracking schema and transition triggers governing refinement promotion
+  - where: .claude/skills/amplify/SKILL.md
+    symbol: amplify
+    does: the assistant-side counterpart this skill draws its gate-versus-assistant boundary against

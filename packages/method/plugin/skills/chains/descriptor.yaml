@@ -1,0 +1,35 @@
+skill: chains
+architecture: |-
+  The operator's map of a deterministic engine, not the engine itself. A chain is a declarative
+  manifest of steps with typed consume/emit envelopes and named gates; a runner executes each step
+  through a per-step executor (a shell command, or an explicitly opted-in model call), a gate runner
+  independently executes the gate's mechanical checks, and every run appends to a hash-chained
+  append-only ledger that earns the project's autonomy tier. Receipts are derived from the ledger
+  alone, so an attestation cannot claim more than the chain of hashes supports.
+features:
+  - >-
+    Gate verdicts are mechanical - they come from a control file's executed checks, and model output
+    cannot overrule a failing check.
+  - >-
+    Autonomy tiers are earned per project on that project's own ledger and never inherited, so a chain
+    proven elsewhere still starts at T0 here.
+  - Fail-closed on every unknown — a missing executor, a schema-invalid envelope, an unparseable gate
+    emission or an unresolvable exclusion reference all FAIL rather than skip.
+  - Externally-reaching chains are schema-forced to resolve a named exclusion set, whose plaintext
+    names never leave gitignored local storage.
+implementation:
+  - where: packages/method/chains/ledger/run_chain.py
+    symbol: run_step_executor
+    does: executes a step's declared executor, the point where a step is deterministic code rather than a model call
+  - where: packages/method/chains/ledger/gate_runner.py
+    symbol: run_gate
+    does: executes a gate control's checks and produces the verdict that no skill output can overrule
+  - where: packages/method/chains/schema/chain.schema.json
+    symbol: autonomy_tier
+    does: the manifest field carrying the chain's tier ceiling, validated at load before any step runs
+  - where: packages/method/chains/ledger/verify_ledger.py
+    symbol: report
+    does: re-walks the append-only ledger's hash chain and reports breaks, locally or from the mirror
+  - where: packages/method/chains/ledger/receipt.py
+    symbol: verify_receipt
+    does: re-derives an emitted attestation receipt from the ledger and fails closed on tampering

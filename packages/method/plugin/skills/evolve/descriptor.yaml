@@ -1,0 +1,46 @@
+skill: evolve
+architecture: |-
+  The graduation step of the instinct lifecycle — it turns clusters of proven instincts into a
+  reusable skill file. It filters the instinct index to confidence at or above 0.9, groups the
+  survivors by domain plus overlapping tags, and only clusters of three or more are eligible; a
+  smaller cluster is reported as "approaching promotion" and nothing is written. Eligible clusters
+  go through a two-phase split: a proposal listing every source instinct with its confidence and
+  observation count, which blocks on a yes/no, and only then a creation phase that writes the skill
+  file with a mandatory Origin section naming the source ids, moves the source instinct files to the
+  promoted tier, rewrites their frontmatter with status and promoted_to, updates the index counts,
+  and removes them from the Proven Instincts section of tasks/lessons.md so a pattern lives in
+  exactly one place.
+features:
+  - Three-instinct minimum with no single-observation promotions — the threshold is what stops one
+    lucky session from becoming permanent harness behaviour.
+  - Provenance is structural — the generated skill must carry an Origin section listing every source
+    instinct id, so a promoted behaviour is traceable back to the evidence that earned it.
+  - Human-gated by charter, not by convention — creation waits on explicit confirmation because
+    humans decide architecture (CHARTER Article II.7).
+  - Promotion is a move, not a copy — instinct files relocate to the promoted tier and are deleted
+    from the lessons file, leaving a single source of truth for the pattern.
+implementation:
+  - where: .claude/skills/evolve/SKILL.md
+    symbol: "## Process"
+    does: >-
+      Reads the index, filters at confidence >= 0.9, groups by domain and overlapping tags, and gates
+      on clusters of three or more.
+  - where: .claude/skills/evolve/SKILL.md
+    symbol: "### Creation Phase (on confirm)"
+    does: >-
+      The five post-confirmation writes — skill file with the Origin template, file move to the
+      promoted tier, frontmatter rewrite, index update, and removal from tasks/lessons.md.
+  - where: .claude/skills/evolve/SKILL.md
+    symbol: "## Rules"
+    does: >-
+      The four invariants, including the three-instinct minimum, the mandatory Origin section, and
+      the report-only path for sub-threshold clusters.
+  - where: scripts/instinct-index-generator.cjs
+    symbol: stats
+    does: >-
+      the generator that reads the instinct registry; evolve writes status changes, new file paths and an incremented promoted count back into the `stats` block read here
+  - where: .claude/skills/dream/SKILL.md
+    symbol: "## Apply Phase (separate)"
+    does: >-
+      The vendor-neutral three-phase successor named in this skill's transition note; /dream stages
+      and reviews, while evolve still performs the actual graduation until apply is wired in.

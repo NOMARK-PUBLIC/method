@@ -1,0 +1,65 @@
+skill: intake
+architecture: |-
+  The work-pickup front door. It scans two queues — local .nomark/briefs/ and, when
+  NOMARK_PORTFOLIO_PATH is set, the portfolio work-queue/{this-repo}/ — accepting briefs in
+  either JSON (top-level status key) or Markdown (YAML frontmatter status), sorts them by
+  priority then age, and runs them through a closed status lifecycle of pending, claimed,
+  completed, blocked, pending-owner and pending-routing. Interactively it renders a numbered
+  picker with all/skip/defer verbs; with --auto (the scheduled-trigger path) it claims the
+  highest-priority brief and exits silently when the queue is empty. Claiming writes only
+  status, claimed_by and claimed_at back into the brief, never its body. Execution is always
+  handed to /dispatch for classification rather than run in place, with a special branch for
+  thin Linear briefs whose acceptance criteria live in SOLUTION.md instead of the brief.
+  Completion or BLOCKED is written back to the same file, with urgent blocks notified via
+  peer SendMessage, and stale briefs flagged at 7 days and auto-archived at 30.
+features:
+  - >-
+    Format-agnostic over one lifecycle — JSON and Markdown briefs carry identical field
+    names and identical states, only the container differs, so a Linear/n8n dispatch and an
+    owner-written brief are handled by the same path.
+  - >-
+    Claiming is append-only on metadata — the rule is explicit that brief content is never
+    modified after claim, so the brief stays an auditable record of what was asked.
+  - >-
+    Thin-brief resolution — a Linear brief with an empty acceptance_criteria array is
+    detected rather than executed, forcing a read of SOLUTION.md and progress.md before any
+    file is touched.
+  - >-
+    Never executes directly; every route goes through /dispatch, and any subagent intake
+    forks itself must first be scored and pinned via scripts/allocate.cjs under F-065.
+implementation:
+  - where: .claude/skills/intake/SKILL.md
+    symbol: "### Step 1: Scan for Briefs"
+    does: >-
+      Defines the two queue locations, the JSON-versus-Markdown status field mapping, the
+      priority-then-date sort, and the closed status taxonomy table saying which states are
+      claimable, skippable or owner-blocking.
+  - where: .claude/skills/intake/SKILL.md
+    symbol: "### Step 4b: Thin Linear Brief — AC Resolution"
+    does: >-
+      Specifies the detection test (source.repo equals linear AND acceptance_criteria is an
+      empty array) and the mandatory SOLUTION.md then progress.md reads that must precede
+      dispatch.
+  - where: scripts/verify-thin-brief-intake.cjs
+    symbol: validateBrief
+    does: >-
+      Is the evidence check for that branch — it reads archived linear-NOM-*.json briefs and
+      asserts source_is_linear, ac_is_empty_array, has_claimed_by, has_claimed_at and
+      status_not_pending, failing closed when the archive is empty.
+  - where: scripts/allocate.cjs
+    symbol: score
+    does: >-
+      Is the allocation call Step 4 requires before intake forks a subagent of its own, with
+      the outcome subcommand recording whether the delegate's output verified.
+  - where: .nomark/config/model-allocation.json
+    symbol: rubric
+    does: >-
+      Holds the scoring rubric, alongside the models and current_models catalog, that
+      allocation resolves against when intake pins a model and effort on a forked research
+      or explore agent.
+  - where: .claude/skills/intake/SKILL.md
+    symbol: "## Rules"
+    does: >-
+      States the invariants — never claim another repo's queue, never modify brief content
+      after claiming, always route through /dispatch, and verify any infrastructure the
+      brief references against .nomark/resources.json first.

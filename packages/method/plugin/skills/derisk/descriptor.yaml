@@ -1,0 +1,38 @@
+skill: derisk
+architecture: |-
+  A gate that converts an under-specified artifact into a resolved one by making each gap durable
+  before asking about it. It scans an already-written spec, PRD or brief against a fixed ambiguity
+  taxonomy — six code axes, four extra for briefs — classifying each axis as resolved, defaultable
+  with the default stated inline, or critical-ask. Unresolved points get an inline marker written
+  into the artifact itself. At most five highest-impact questions go to the owner; each answer
+  removes its marker and lands as a dated entry in a Clarifications section. The skill is finished
+  only when a checker reports zero unresolved markers.
+features:
+  - >-
+    The marker is a trackable artifact, not a conversation - it is written into the document at the
+    point of ambiguity, counted by a script, and treated downstream as a hard blocker.
+  - >-
+    Questioning is bounded at five, and exceeding that is diagnostic rather than a reason to ask more
+    - a spec with more than five critical ambiguities is sent back to ideation instead.
+  - >-
+    Marker removal always leaves a trace - even a deferral becomes a recorded assumption in the
+    Clarifications section and a story note, so nothing is resolved silently.
+  - >-
+    Completion is machine-checked, not asserted - the evidence is a checker run reporting zero
+    unresolved-marker findings.
+implementation:
+  - where: .claude/skills/derisk/SKILL.md
+    symbol: The `[NEEDS CLARIFICATION]` convention
+    does: defines the marker's syntax, where it is inserted, and what counts as resolving one
+  - where: .claude/skills/derisk/SKILL.md
+    symbol: Process
+    does: the five ordered steps — taxonomy scan, insert markers, bounded ask, record and resolve, verify zero remaining
+  - where: .claude/skills/derisk/SKILL.md
+    symbol: Integrity rules
+    does: the question ceiling, the ban on guessing a marker closed, and the no-silent-deletion rule
+  - where: scripts/analyze-consistency.cjs
+    symbol: countMarkers
+    does: counts unresolved markers in the artifact, which is the mechanical completion check
+  - where: scripts/analyze-consistency.cjs
+    symbol: analyzeMarkersOnly
+    does: the marker-only analysis path used when a brief or spec is checked for remaining ambiguity

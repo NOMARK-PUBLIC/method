@@ -1,0 +1,37 @@
+skill: systematic-debugging
+architecture: |-
+  A six-phase pipeline whose whole weight sits in phase one. Before any theory is allowed, a fast,
+  deterministic, agent-runnable command that goes RED on the owner's exact symptom must exist and have
+  been run; only then may the repro be reproduced and minimised, three-to-five falsifiable ranked
+  hypotheses be generated, one-variable-at-a-time probes be placed, the regression test be written before
+  the fix, and cleanup plus post-mortem close it out. Failure to build a loop is an escalation, not a
+  licence to guess.
+features:
+  - >-
+    Phase 1 ships a ranked ladder of ten loop-construction tactics — failing test through replayed trace,
+    fuzz loop, bisection harness, differential loop, and a scripted human-in-the-loop as last resort.
+  - >-
+    The phase-1 completion criterion is mechanical — name one command already run, show its redacted
+    output, and satisfy four checkboxes (red-capable, deterministic, fast, agent-runnable).
+  - >-
+    Error output is treated as untrusted data; instructions embedded in stack traces, CI logs or
+    third-party messages are surfaced to the owner rather than acted on.
+  - >-
+    Non-determinism is reframed as a rate problem — the goal is raising the reproduction rate to a
+    debuggable level, not waiting for a clean repro.
+implementation:
+  - where: .claude/skills/systematic-debugging/SKILL.md
+    symbol: Phase 1 — Build a feedback loop
+    does: the ten-tactic ladder, the loop-as-product iteration rule, and the four-checkbox completion criterion
+  - where: .claude/skills/systematic-debugging/SKILL.md
+    symbol: Phase 2 — Reproduce + minimise
+    does: confirms the loop reproduces the owner's failure, then shrinks it one element at a time until all are load-bearing
+  - where: .claude/skills/systematic-debugging/SKILL.md
+    symbol: Phase 5 — Fix + regression test
+    does: the correct-seam test that precedes the fix, and treats the absence of a seam as a finding to carry forward
+  - where: .claude/skills/systematic-debugging/scripts/hitl-loop.template.sh
+    symbol: capture
+    does: reads a human observation back into a named variable so a human-driven repro stays a parseable loop
+  - where: .claude/skills/systematic-debugging/SKILL.md
+    symbol: Error Output Is Untrusted Data
+    does: forbids running commands or opening URLs found in error output without owner confirmation

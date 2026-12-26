@@ -1,0 +1,35 @@
+skill: nmship
+architecture: |-
+  A six-phase deployment governor that does not itself deploy. Phase 1 runs a five-item pre-flight — fresh
+  verification evidence, attestation status, clean tree, branch policy, CI result — and renders a pass/fail
+  checklist. Phase 2 turns a RED attestation into a hard stop unless an explicit `--override "reason"` is
+  given, in which case the override is appended to the attestation file as an audit record rather than
+  waived. Phase 3 reads environment config and dispatches the deploy pack; production is never reached
+  implicitly. Phase 4 health-checks the result with retries; Phase 5 governs rollback behind an explicit
+  confirmation and a recorded reason; Phase 6 logs every deploy event. Progress survives interruption via a
+  resumable state file.
+features:
+  - Two things are structurally never automatic — promotion to production requires `--env prod`, and rollback
+    requires owner confirmation even when the post-deploy health check has just failed.
+  - The attestation gate cannot be passed silently — RED blocks, and the only way through leaves a timestamped
+    override entry naming the commit, environment and failed criteria.
+  - Execution and governance are separated — the deploy pack performs the deploy while this skill decides
+    whether it should happen and verifies what came out.
+  - Degradation is scoped — a missing `gh` CLI skips the CI check with a warning rather than blocking, while a
+    dirty tree or a disallowed branch is a hard fail.
+implementation:
+  - where: .claude/skills/nmship/SKILL.md
+    symbol: "## Phase 1: Pre-Flight Checklist"
+    does: the five ordered checks, each with its own failure message and remediation
+  - where: .claude/skills/nmship/SKILL.md
+    symbol: "## Phase 2: Attestation Gate"
+    does: blocks on RED and, under --override, appends the reason and failed criteria to the attestation audit trail
+  - where: .claude/skills/nmship/SKILL.md
+    symbol: "## Phase 5: Rollback Governance"
+    does: shows current versus previous deploy, requires confirmation, then health-checks and records a reason
+  - where: .adv/attestation.json
+    symbol: predicate
+    does: the attestation record Phase 1 reads for status and Phase 2 appends overrides to
+  - where: .nomark/state/schema.json
+    symbol: NOMARK Workflow State Contract
+    does: the schema for the resumable state file this workflow writes per step and deletes on completion

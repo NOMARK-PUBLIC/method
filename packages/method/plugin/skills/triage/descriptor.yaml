@@ -1,0 +1,32 @@
+skill: triage
+architecture: |-
+  A small issue state machine driven by two category roles (bug, enhancement) and five state roles
+  (needs-triage, needs-info, ready-for-agent, ready-for-human, wontfix), where the canonical role names are
+  decoupled from the concrete tracker label strings that /setup-engineering-skills configured (Linear MCP or
+  a local markdown backlog). Per issue the flow is fixed: gather context (issue body, comments, prior triage
+  notes, codebase, the .out-of-scope/ knowledge base), recommend a category+state and STOP for maintainer
+  direction, attempt a real reproduction for bugs, optionally run a /brainstorming grill, then apply exactly
+  one outcome artifact per terminal state — an agent brief comment, triage notes, a wontfix explanation, or
+  an .out-of-scope/ entry. Every posted comment is prefixed with an AI-generated disclaimer, and resuming a
+  session re-reads prior notes so resolved questions are never re-asked.
+features:
+  - Recommendation is a hard checkpoint, not a formality — labels are never applied before the maintainer directs, except on an explicit quick state override where the maintainer is trusted directly.
+  - Bug triage requires an attempted reproduction with the traced code path before grilling; a failed or under-specified repro is itself the needs-info signal, and "should reproduce" is rejected as evidence.
+  - A wontfix enhancement is not just closed — it is written into the durable `.out-of-scope/` knowledge base and linked, so future triage surfaces the prior rejection instead of relitigating it.
+  - Every tracker comment carries a mandatory AI-generated disclaimer line, framed as CHARTER Article II in practice rather than optional politeness.
+implementation:
+  - where: .claude/skills/triage/SKILL.md
+    symbol: "## Roles"
+    does: Defines the two category roles and five state roles, the one-of-each invariant, and the allowed state transitions including needs-info returning to needs-triage.
+  - where: .claude/skills/triage/SKILL.md
+    symbol: "## Triage a specific issue"
+    does: The five-step per-issue procedure — gather context, recommend and wait, reproduce, grill, apply the outcome — with the outcome-to-artifact mapping for each terminal state.
+  - where: .claude/skills/triage/AGENT-BRIEF.md
+    symbol: "### Durability over precision"
+    does: Sets the brief-writing principle that briefs describe behaviour and acceptance criteria rather than line-numbered procedures, so the brief survives codebase drift.
+  - where: .claude/skills/triage/AGENT-BRIEF.md
+    symbol: "## Template"
+    does: Supplies the agent brief comment structure posted when an issue moves to ready-for-agent, and the same structure reused for ready-for-human.
+  - where: .claude/skills/triage/OUT-OF-SCOPE.md
+    symbol: "## When to check `.out-of-scope/`"
+    does: Specifies when triage must read the rejection knowledge base and how a wontfix enhancement is recorded, named, and justified there.

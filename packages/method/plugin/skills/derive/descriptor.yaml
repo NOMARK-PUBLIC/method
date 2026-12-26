@@ -1,0 +1,40 @@
+skill: derive
+architecture: |-
+  A single-operation instinct-lineage command, not a workflow. It resolves a parent instinct id
+  through the index, renders the parent for the operator, proposes a strictly narrower variant,
+  halts for an explicit y/n confirmation (Level 2 governance), then performs four writes as one
+  unit — a new instinct file in the pending tier carrying a parent back-reference and a reset
+  confidence of 0.3, a new index entry, and two lineage entries (one for the child, one recording
+  on the parent that a derivation occurred). The parent file and its index entry are never mutated,
+  so parent and variant coexist and the specialisation is additive rather than a redefinition.
+features:
+  - Confidence is reset to 0.3 on the derived instinct regardless of how proven the parent is — a
+    narrower claim has to earn its own evidence rather than inheriting the parent's standing.
+  - The parent is immutable by contract, which is what separates derive from its sibling operations —
+    a wrong parent routes to /fix, never to a derivation that quietly supersedes it.
+  - Both sides of the relationship get a lineage entry, so the derivation is readable from the parent
+    forward as well as from the child back.
+  - Model invocation is disabled in frontmatter — derive only ever runs because an operator typed it
+    with a parent id.
+implementation:
+  - where: .claude/skills/derive/SKILL.md
+    symbol: "## Process"
+    does: >-
+      The seven ordered steps — load parent from the index, propose the specialisation, take operator
+      confirmation, write the pending instinct file, update the index without touching the parent
+      entry, append the two lineage entries, then summarise.
+  - where: .claude/skills/derive/SKILL.md
+    symbol: "## Rules"
+    does: >-
+      The invariants that make derive different from an edit — parent never modified, confidence
+      always 0.3, the variant must be strictly narrower than a restatement, and a wrong parent is a
+      /fix rather than a derive.
+  - where: scripts/instinct-index-generator.cjs
+    symbol: stats
+    does: >-
+      the generator that reads the instinct registry; `index.instincts` is the map derive resolves a parent id from and `index.stats` the counter block it increments when writing a new pending entry
+  - where: .claude/skills/fix/SKILL.md
+    symbol: "# Fix — In-Place Instinct Repair"
+    does: >-
+      The sibling operation derive defers to when the parent instinct is itself wrong; fix rewrites
+      in place under the same id, where derive only ever adds alongside.

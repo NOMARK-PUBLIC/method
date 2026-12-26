@@ -1,0 +1,44 @@
+skill: lifecycle
+architecture: |-
+  A thin command surface over a real engine — the skill parses subcommands and relays engine output
+  rather than reimplementing the state machine. A lifecycle is a YAML manifest of ordered stages,
+  each declaring entry criteria, exit criteria, produced artifacts, bound skills, an optional trust
+  gate and an optional cross-lifecycle handoff target, validated against a JSON Schema. An instance
+  is a state file that is the source of truth. Advancing evaluates the current stage's exit criteria,
+  then the next stage's entry criteria, then compares the live trust score against the next stage's
+  gate, auto-approving above it and requiring owner approval below. Every mutation is append-only to
+  history arrays and written atomically via a temp file and rename.
+features:
+  - Trust gates fail closed — the score is re-read at evaluation time and never cached, and a missing
+    or malformed score file forces owner approval rather than defaulting open.
+  - Skipping a stage or falsely claiming exit criteria are met is a classified breach (S2 and S3)
+    logged with lifecycle, stage, instance and description, not merely a refused command.
+  - Cross-lifecycle handoff is declared in the manifest, so fast-forwarding a target instance to the
+    handoff stage is explicitly not a stage skip, and the transfer is recorded in both state files.
+  - Gate decisions carry the trust score and threshold at decision time, so the audit trail explains
+    why an advance was allowed rather than only that it was.
+implementation:
+  - where: scripts/lifecycle-engine.cjs
+    symbol: cmdAdvance
+    does: >-
+      The combined transition — exit criteria, next-stage entry criteria, trust gate, then append the
+      new stage entry and update current_stage.
+  - where: scripts/lifecycle-engine.cjs
+    symbol: readTrustScore
+    does: >-
+      Reads the trust score fresh at evaluation time; its absence is what makes the gate require
+      owner approval instead of passing.
+  - where: scripts/lifecycle-engine.cjs
+    symbol: logBreach
+    does: >-
+      Records a stage skip or a false exit-criteria claim with its severity, penalty and stage
+      context.
+  - where: scripts/lifecycle-engine.cjs
+    symbol: handleHandoff
+    does: >-
+      Resolves a stage's declared handoff target, creates or fast-forwards the target instance and
+      copies the completed stage's artifacts across.
+  - where: .nomark/lifecycles/schema.json
+    symbol: properties
+    does: >-
+      The manifest contract every lifecycle YAML is validated against before an instance is started.

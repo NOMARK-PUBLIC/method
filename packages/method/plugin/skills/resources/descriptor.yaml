@@ -1,0 +1,33 @@
+skill: resources
+architecture: |-
+  The operator CLI over `.nomark/resources.json` — twelve subcommands dispatched from ARGUMENTS behind a
+  pre-flight that refuses to run against a missing graph unless the subcommand is one that would create it.
+  The subcommands split into three jobs — read (summary, lookup, search, stale, graph), populate (discover,
+  import-tf, import-env, scan, add), and refresh (verify). Population is interactive and merge-only, so
+  discovery updates existing nodes and adds new ones but never deletes; verification rewrites status in place,
+  including marking a node unreachable rather than removing it.
+features:
+  - Provenance is per-node and per-method — nodes gain a `source` of discover, terraform_state, env_file or
+    code_scan, and only the first two are trusted enough to be born verified.
+  - "The `add` subcommand is fail-closed — a resource whose verification command does not succeed is reported
+    and NOT written to the graph, so the registry cannot accumulate aspirational entries."
+  - Discovery is multi-provider in one pass, detecting Azure, AWS, GCP, Vercel, Supabase and Terraform by CLI
+    presence and config directories, and skipping providers whose CLI is absent rather than failing the run.
+  - Secrets never land in the graph — connection strings and secret values are stored as a masked
+    `value_pattern`, and verified nodes are retired as `decommissioned` rather than deleted.
+implementation:
+  - where: .claude/skills/resources/SKILL.md
+    symbol: "## Command Interface"
+    does: the twelve-subcommand surface that ARGUMENTS is matched against, defaulting to the summary
+  - where: .claude/skills/resources/SKILL.md
+    symbol: "## discover — Build Graph from Live Infrastructure"
+    does: provider detection, the per-provider discovery commands, node and edge construction, and the confirm-before-write step
+  - where: .claude/skills/resources/SKILL.md
+    symbol: "## verify — Re-verify Stale or Unverified Nodes"
+    does: re-runs each node's verification command, marking success active and failure unreachable, skipping providers whose CLI is missing
+  - where: .claude/skills/resources/SKILL.md
+    symbol: "## Rules"
+    does: the invariants — never delete, never store sensitive values, discover merges, graph is git-committed
+  - where: .nomark/resources.json
+    symbol: package_graphs
+    does: the live root graph this skill manages, pointing at the per-package canonical graphs

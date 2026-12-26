@@ -1,0 +1,45 @@
+skill: improve-codebase-architecture
+architecture: |-
+  A three-stage architecture review built on a fixed vocabulary. Stage one reads the domain glossary and the
+  ADRs covering the area, then spawns an allocation-pinned Explore subagent to walk the codebase looking for
+  friction — shallow modules, leaked seams, extractions made for testability that moved bugs rather than
+  removing them — and applies the deletion test to each suspect. Stage two presents numbered deepening
+  candidates as files, problem, solution and benefits, with benefits argued in leverage and locality and any
+  ADR conflict marked rather than silently surfaced. Stage three hands the chosen candidate to /brainstorming
+  for Socratic grilling, with glossary updates and ADR offers happening inline as decisions crystallise. No
+  interface is proposed before the grilling has surfaced constraints.
+features:
+  - >-
+    Enforces one vocabulary — module, interface, implementation, depth, seam, adapter, leverage, locality — and
+    explicitly bans drifting into component, service, API or boundary, so candidates stay comparable.
+  - >-
+    The deletion test is the decision rule for shallowness. Imagine the module gone; complexity vanishing means
+    pass-through, complexity reappearing across N callers means it was earning its keep.
+  - >-
+    Exploration is deliberately organic rather than heuristic-driven — the friction the explorer experiences is
+    the signal, gathered through friction questions rather than a metric scan.
+  - >-
+    Recorded decisions are respected. ADRs are treated as fixed and only reopened when the friction warrants it,
+    marked as such, escalated to /board when contested, and a load-bearing rejection is offered back as a new ADR.
+  - >-
+    Subagent spawning runs through the F-065 allocation gate, scoring and pinning a model before the spawn and
+    recording the verified outcome afterwards.
+implementation:
+  - where: .claude/skills/improve-codebase-architecture/SKILL.md
+    symbol: "## Glossary"
+    does: fixes the eight architecture terms every candidate must be phrased in, and names the drift words to avoid
+  - where: .claude/skills/improve-codebase-architecture/SKILL.md
+    symbol: "### 1. Explore"
+    does: runs the allocate score and pin, reads glossary and ADRs, then spawns Explore against the friction questions
+  - where: .claude/skills/improve-codebase-architecture/SKILL.md
+    symbol: "### 3. Grilling loop"
+    does: routes the chosen candidate into brainstorming and defines the inline glossary and ADR side effects
+  - where: .claude/skills/improve-codebase-architecture/LANGUAGE.md
+    symbol: "## Rejected framings"
+    does: records the definitions deliberately not used, including depth-as-line-ratio and boundary
+  - where: .claude/skills/improve-codebase-architecture/DEEPENING.md
+    symbol: "## Dependency categories"
+    does: the four dependency classes that decide how a cluster can be deepened and where adapters belong
+  - where: .claude/skills/improve-codebase-architecture/INTERFACE-DESIGN.md
+    symbol: "### 2. Spawn sub-agents"
+    does: the parallel alternative-interface exploration used once a candidate reaches interface design

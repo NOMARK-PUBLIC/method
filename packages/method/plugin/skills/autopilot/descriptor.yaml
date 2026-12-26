@@ -1,0 +1,35 @@
+skill: autopilot
+architecture: |-
+  A four-phase autonomous execution engine that takes an approved PRD to a verified feature with exactly one
+  operator approval in the middle. Eight hard preconditions fail fast before anything runs — PRD approved,
+  SOLUTION.md Feature linked, lessons read, clean tree, a PASS from the consistency analyzer, and a worktree
+  isolation assertion when the run was spawned as an isolated worker. DECOMPOSE runs in a forked subagent and
+  emits atomic stories with a dependency DAG and a TDD anchor each, gated on operator plan approval. BUILD
+  walks the DAG story by story through allocate-pin, TDD red/green/refactor, lead-re-run verification and a
+  scoped commit, or fans out to Agent Team builders under --parallel. VERIFY runs integration checks, maps
+  every PRD criterion to evidence, and simplifies one change at a time. REPORT commits, syncs Linear and
+  emits a completion brief. State persists to .nomark/state/ so the run resumes across /clear.
+features:
+  - "Anti-collusion verification — the LEAD re-runs every verification command itself and the evidence file must carry a `## Lead verification` block; a delegate's own report is never accepted as evidence."
+  - "Per-story cost-tiered allocation — allocate.cjs scores the story and pins model plus effort on the executor spawn, with a defined escalation ladder (retry same tier, then one tier up, then BLOCKED) and a derisk-first verdict that refuses to execute vague work cheaply."
+  - "Eight named escalation boundaries stop the run outright — auth logic, schema migrations, CI/CD config, out-of-scope files, new dependencies, irreversible operations, architecture contradictions, and two failures on one story."
+  - "Explicitly bounded — it does not deploy, open PRs, push, or touch SOLUTION.md/CHARTER.md, and it will not mark a story DONE without evidence or continue past BLOCKED without the operator."
+implementation:
+  - where: packages/method/nomark_v2/code/claude-harness/skills/autopilot/SKILL.md
+    symbol: "## Preconditions (hard gates — fail fast)"
+    does: The eight-item entry checklist including the consistency gate and the worktree isolation assertion, each of which halts the run.
+  - where: packages/method/nomark_v2/code/claude-harness/skills/autopilot/SKILL.md
+    symbol: "## Phase 2: BUILD (Sequential or Team)"
+    does: The per-story loop — pre-flight re-read, allocation pin, TDD red/green/refactor, lead verification, evidence capture, scoped commit; plus the parallel Agent Team variant and the BLOCKED protocol.
+  - where: scripts/analyze-consistency.cjs
+    symbol: runAnalysis
+    does: Backs precondition 7 — exit 0 required; a CRITICAL finding such as an unresolved NEEDS CLARIFICATION marker or a story with no acceptance criteria blocks the run.
+  - where: scripts/verify-worktree-isolation.cjs
+    symbol: verifyIsolation
+    does: Backs precondition 8 — asserts the worker is in an isolated worktree rather than the primary repo, so an isolation contract cannot be silently bypassed.
+  - where: scripts/allocate.cjs
+    symbol: score
+    does: Produces the model plus effort verdict, fallback ladder and confidence that Step 2a pins on every executor spawn.
+  - where: packages/method/nomark_v2/code/claude-harness/skills/autopilot/templates/story-template.md
+    symbol: "**TDD anchor:**"
+    does: The decomposition template field that forces every story to name the test file and assertion proving it, alongside Dependencies and Scope.
